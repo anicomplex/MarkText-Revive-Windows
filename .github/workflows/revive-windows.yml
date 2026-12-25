@@ -111,8 +111,13 @@ jobs:
           $files = Get-ChildItem packages -File
           if ($files.Count -ne 4) { throw "Expected 4 packages, found $($files.Name)" }
           $files | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content packages/SHA256SUMS.txt
-          gh release create "v$version" (Get-ChildItem packages -File).FullName --title "MarkText Revive $version" --notes-file notes.md --target $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { throw 'The release was not created' }
+          $packages = (Get-ChildItem packages -File).FullName
+          # A release that was written on the website makes the tag that starts this, and only lacks the files.
+          $existing = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE -ne 0) { throw 'The releases cannot be read' }
+          if ($existing -contains "v$version") { gh release upload "v$version" $packages --clobber }
+          else { gh release create "v$version" $packages --title "MarkText Revive $version" --notes-file notes.md --target $env:GITHUB_SHA }
+          if ($LASTEXITCODE -ne 0) { throw 'The release was not published' }
 
   benchmark:
     name: Performance (${{ matrix.areas }})
