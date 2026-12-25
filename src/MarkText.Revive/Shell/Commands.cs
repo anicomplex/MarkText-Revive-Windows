@@ -160,10 +160,10 @@ internal sealed partial class MainWindow
         Add("spellchecker.switch-language", "commands.spellchecker.switchLanguage", () => _palette.Choose(
             [.. Services.Spelling.Languages().Select(static l => (SpellChecker.NameOf(l), l))], preferences.String("spellcheckerLanguage"), v => preferences.Set("spellcheckerLanguage", v)), () => preferences.Is("spellcheckerEnabled"));
 
-        const string Home = "https://github.com/anicomplex/MarkText-Revive-Windows";
-        Add("docs.user-guide", "commands.docs.userGuide", () => Start(Home + "/blob/main/docs/README.md"));
-        Add("docs.markdown-syntax", "menu.help.markdownReference", () => Start("https://github.com/marktext/marktext/blob/develop/docs/MARKDOWN_SYNTAX.md"));
-        Add("help.changelog", "menu.help.changelog", () => Start(Home + "/blob/main/CHANGELOG.md"));
+        const string Home = AboutDialog.Home;
+        Add("docs.user-guide", "commands.docs.userGuide", () => ShowGuide("用户指南.md", "User Guide.md"));
+        Add("docs.markdown-syntax", "menu.help.markdownReference", () => ShowGuide("Markdown 参考.md", "Markdown Reference.md"));
+        Add("help.changelog", "menu.help.changelog", () => ShowGuide("用户指南.md", "User Guide.md", showsChanges: true));
         Add("help.report-bug", "menu.help.reportBug", () => Start(Home + "/issues"));
         Add("help.view-source", "menu.help.viewSource", () => Start(Home));
         Add("file.check-update", "menu.help.checkUpdates", () => Start(Home + "/releases"));

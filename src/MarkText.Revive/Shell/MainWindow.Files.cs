@@ -125,7 +125,7 @@ internal sealed partial class MainWindow
     }
 
     /// <summary>Shows a file, in the tab that already has it if there is one.</summary>
-    public async Task<DocumentTab?> OpenFileAsync(string path, bool isPreview = false, string? encoding = null)
+    public async Task<DocumentTab?> OpenFileAsync(string path, bool isPreview = false, string? encoding = null, bool isRecent = true)
     {
         path = Path.GetFullPath(path);
         foreach (var window in Services.Windows)
@@ -146,7 +146,7 @@ internal sealed partial class MainWindow
         {
             var window = new MainWindow(Services);
             window.Show();
-            return await window.OpenFileAsync(path);
+            return await window.OpenFileAsync(path, isRecent: isRecent);
         }
         DocumentTab tab;
         try { tab = await DocumentTab.OpenAsync(Services, path, encoding); }
@@ -164,7 +164,7 @@ internal sealed partial class MainWindow
         Activate(tab, focus: !isPreview);
         if (replaced is not null) RemoveTab(replaced);
         if (Services.Preferences.Is("autoNormalizeLineEndings") && tab.IsModified) Notify(Services.Texts.Format("store.editor.mixedLineEndingsNormalized", ("name", tab.Title), ("lineEnding", tab.Format.LineEnding == LineEnding.CrLf ? "CRLF" : "LF")));
-        Services.Recent.Add(path, Services.Preferences.Int("recentLimit"));
+        if (isRecent) Services.Recent.Add(path, Services.Preferences.Int("recentLimit"));
         return tab;
     }
 
@@ -515,6 +515,16 @@ internal sealed partial class MainWindow
         }
         else if (!s_programs.Contains(Path.GetExtension(path)) || Dialogs.Ask(this, Services["dialog.unsafeFileTitle"], Services["dialog.unsafeFileMessage"], Services.Texts.Format("dialog.unsafeFileDetail", ("name", path)), [Services["dialog.openAnyway"], Services["dialog.cancel"]], 1, "warning") == 0)
             Start(path);
+    }
+
+    /// <summary>Opens a document that comes with the program, for reading. The last section of the guide are the changes.</summary>
+    public async void ShowGuide(string chinese, string english, bool showsChanges = false)
+    {
+        string name = Services.Texts.Language.StartsWith("zh", StringComparison.Ordinal) ? chinese : english;
+        if (await OpenFileAsync(Path.Combine(AppContext.BaseDirectory, "Guide", name), isRecent: false) is not { } tab) return;
+        if (!tab.IsModified) tab.IsReadOnly = true;
+        if (showsChanges && tab.Session?.Markdown.Outline().LastOrDefault(static h => h.Level == 2) is { } changes)
+            Services.Windows.First(w => w.Tabs.Contains(tab)).GoTo(changes.Offset);
     }
 
     private string ImageStoreResolve(string url) => Editor.ImageStore.Resolve(url, ActiveTab?.Folder);

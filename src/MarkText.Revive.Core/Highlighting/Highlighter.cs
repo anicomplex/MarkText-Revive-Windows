@@ -62,7 +62,7 @@ public sealed class Highlighter
 
         public LineState Run(LineState state)
         {
-            if (state.Close is not null && !Continue(ref state)) return state;
+            if (state.Close is not null && grammar.Kind != GrammarKind.Markdown && !Continue(ref state)) return state;
             return grammar.Kind switch
             {
                 GrammarKind.Markup => Markup(state),
@@ -499,10 +499,17 @@ public sealed class Highlighter
         private LineState Markdown(LineState state)
         {
             var trimmed = _line.TrimStart();
+            if (state.Close is { } fence)
+            {
+                // Only a line of its own ends the code: at least as many marks as there were at its start.
+                bool ends = trimmed.StartsWith(fence) && trimmed.TrimEnd().TrimStart(fence[0]).IsEmpty;
+                Add(0, _line.Length, ends ? "punctuation" : state.Class);
+                return ends ? LineState.Start : state;
+            }
             if (trimmed.StartsWith("```") || trimmed.StartsWith("~~~"))
             {
                 Add(0, _line.Length, "punctuation");
-                return new LineState(trimmed[..3].ToString(), "string", false, 1);
+                return new LineState(trimmed[..(trimmed.Length - trimmed.TrimStart(trimmed[0]).Length)].ToString(), "string", false, 1);
             }
             if (trimmed.StartsWith("#"))
             {

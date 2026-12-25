@@ -311,7 +311,7 @@ internal sealed partial class EditorView : FrameworkElement
         Invalidate();
         if (!_revealAfterParsing || Session.Markdown.IsParsing) return;
         _revealAfterParsing = false;
-        Dispatcher.InvokeAsync(() => RevealCaret(), DispatcherPriority.Render);
+        Dispatcher.BeginInvoke(DispatcherPriority.Render, () => RevealCaret());
     }
 
     /// <summary>Frees the layouts of blocks that are gone. The session has already handed on those that are still of use.</summary>
@@ -405,11 +405,12 @@ internal sealed partial class EditorView : FrameworkElement
         if (_isQueued) return;
         _isQueued = true;
         // Render priority coalesces several edits and scroll steps into one pass right before the next frame.
-        Dispatcher.InvokeAsync(() =>
+        // Not InvokeAsync, which would keep an error to itself and leave the view as it was.
+        Dispatcher.BeginInvoke(DispatcherPriority.Render, () =>
         {
             _isQueued = false;
             if (!_isValid) UpdateViewport();
-        }, DispatcherPriority.Render);
+        });
     }
 
     /// <summary>Brings the layout up to date now, for callers that need positions.</summary>
@@ -686,16 +687,16 @@ internal sealed partial class EditorView : FrameworkElement
         if (_placed.Exists(static p => p.Layout.IsUnfinished) && _wrapping is not { Status: DispatcherOperationStatus.Pending })
         {
             // Below the priority of input, so keys that wait go first.
-            _wrapping = Dispatcher.InvokeAsync(() =>
+            _wrapping = Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
                 bool found = false;
                 foreach (var placed in _placed)
                     if (placed.Layout.IsUnfinished) placed.Layout.IsStale = found = true;
                 if (found) Invalidate();
-            }, DispatcherPriority.Background);
+            });
         }
         if (_idle is { Status: DispatcherOperationStatus.Pending } || _placed.Count == 0) return;
-        _idle = Dispatcher.InvokeAsync(() =>
+        _idle = Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
             if (!_isValid || _placed.Count == 0) return;
             // What the next frames will show is laid out between them.
@@ -709,7 +710,7 @@ internal sealed partial class EditorView : FrameworkElement
                 at = next;
             }
             Trim();
-        }, DispatcherPriority.Background);
+        });
     }
 
     private readonly LinkedList<UnitLayout> _measured = [];

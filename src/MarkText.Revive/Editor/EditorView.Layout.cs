@@ -246,6 +246,7 @@ internal sealed partial class EditorView
             if (end - from <= 20_000) state = highlighter.Tokenize(text.AsSpan(from, end - from), state, tokens);
             foreach (var token in tokens)
             {
+                if (from + token.Start < at) continue;
                 Plain(from + token.Start);
                 runs.Add(new ProjectionRun(at, token.Length, at, token.Length, InlineStyle.None, Color: token.Class));
                 at += token.Length;

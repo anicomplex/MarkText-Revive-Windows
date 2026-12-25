@@ -2,7 +2,7 @@
 
 <h1 align="center">MarkText Revive</h1>
 
-<p align="center"><b>Windows 原生的 Markdown 编辑器，使用 C# 和 WPF 编写</b><br><a href="README.en.md">English</a> · <a href="docs/README.zh-CN.md">使用说明</a> · <a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><b>Windows 原生的 Markdown 编辑器，使用 C# 和 WPF 编写</b><br><a href="README.en.md">English</a> · <a href="docs/guide.zh-CN.md">用户指南</a> · <a href="CHANGELOG.md">更新日志</a></p>
 
 MarkText Revive 由 [MarkText](https://github.com/marktext/marktext) 重写而来。它保留了原版的所见即所得编辑、界面、主题和快捷键，但不含 Electron、WebView2 或其他浏览器内核，处理大段文字和长文档要快得多。
 
@@ -73,9 +73,11 @@ MarkText Revive 由 [MarkText](https://github.com/marktext/marktext) 重写而�
 
 ## 安装
 
-适用于 Windows 11 x64，也可以构建 ARM64 版本。不需要管理员权限，也不用另装 .NET，可以与原版同时安装。首次启动时会读取原版的设置和快捷键，不改动原版的文件。
+**[下载最新版本](https://github.com/anicomplex/MarkText-Revive-Windows/releases/latest)**：安装版 `MarkText-Revive-Setup-x64.exe`，或解压即用的便携版 `MarkText-Revive-Portable-x64.zip`。
 
-目前还没有正式发布。登录 GitHub 后，可以在 [Actions](https://github.com/anicomplex/MarkText-Revive-Windows/actions/workflows/revive-windows.yml) 中打开最近一次成功的运行，下载安装版或便携版。程序还没有代码签名，Windows 可能提示“未知发布者”。
+适用于 Windows 11 x64，也有 ARM64 版本。不需要管理员权限，也不用另装 .NET，可以与原版同时安装。首次启动时会读取原版的设置和快捷键，不改动原版的文件。
+
+程序还没有代码签名，Windows 可能提示“未知发布者”。
 
 ## 从源代码构建
 

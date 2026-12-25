@@ -242,6 +242,8 @@ public sealed class FilesAndSettingsTests : IDisposable
         Assert.Equal("atrule:key number:12 atrule:text string:  long comment:# c", Highlight("yaml", "key: 12", "text: |", "  long", "# c"));
         Assert.Equal("property:\"a\" string:\"b\"", Highlight("json", "{\"a\": \"b\"}"));
         Assert.Equal("keyword:const regex:/a[/]b/g", Highlight("js", "const r = /a[/]b/g"));
+        Assert.Equal("string:a ``` b important:# c", Highlight("markdown", "```cs", "a ``` b", "```", "# c"));
+        Assert.Equal("string:``` bold:**d**", Highlight("markdown", "````md", "```", "````", "**d**"));
     }
 
     [Fact]
@@ -249,13 +251,15 @@ public sealed class FilesAndSettingsTests : IDisposable
     {
         var random = new Random(5);
         const string alphabet = "ab(){}[]<>/\\*'\"`#$@!-=:;.,%&|0 9xX\t汉\u200d";
+        // What opens and closes comments, strings and nested code does not come up by chance.
+        string[] marks = ["```", "````", "~~~", "\"\"\"", "'''", "/*", "*/", "<!--", "-->", "<script>", "</script>", "---", "${", "{-", "-}", "(*", "*)"];
         foreach (var (id, _) in Languages.All)
         {
             var highlighter = Highlighter.For(id)!;
             var state = LineState.Start;
             for (int i = 0; i < 300; i++)
             {
-                string line = string.Concat(Enumerable.Range(0, random.Next(40)).Select(_ => alphabet[random.Next(alphabet.Length)]));
+                string line = string.Concat(Enumerable.Range(0, random.Next(i % 3 == 0 ? 3 : 40)).Select(_ => random.Next(i % 3 == 0 ? 2 : 12) == 0 ? marks[random.Next(marks.Length)] : alphabet[random.Next(alphabet.Length)].ToString()));
                 var tokens = new List<Token>();
                 state = highlighter.Tokenize(line, state, tokens);
                 int end = 0;

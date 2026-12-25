@@ -467,6 +467,52 @@ internal static class ShellTests
     }
 
     [UiTest]
+    private static void TheGuideOpensInTheProgram()
+    {
+        foreach (var (language, name, sections) in ((string, string, string[])[])[("zh-CN", "用户指南.md", ["功能", "操作", "更新日志"]), ("en", "User Guide.md", ["Features", "How to use it", "Changelog"])])
+        {
+            using var desk = new Desk(s => s.Preferences.Set("language", language));
+            desk.Run("docs.user-guide");
+            Desk.Wait(() => desk.Window.ActiveTab is { IsLoaded: true, Path: not null }, "the guide");
+            var tab = desk.Window.ActiveTab!;
+            Check.Equal(name, tab.Title);
+            Check.That(tab.IsReadOnly && !tab.IsModified, "the guide is not for editing");
+            var outline = tab.Session!.Markdown.Outline();
+            Check.Equal(string.Join('|', sections), string.Join('|', outline.Where(static h => h.Level == 2).Select(static h => h.Text)));
+            Check.That(outline.Any(static h => h.Level == 3 && h.Text.StartsWith(AboutDialog.Version, StringComparison.Ordinal)), "the guide says nothing about version " + AboutDialog.Version);
+            Check.That(!desk.Services.Recent.Items.Contains(tab.Path!), "the guide is no document of the user");
+            Desk.Pause(300);
+            Desk.Shot("guide-" + language);
+
+            desk.Run("help.changelog");
+            Desk.Pause(300);
+            Check.Equal(1, desk.Window.Tabs.Count);
+            Check.Equal(outline.Last(static h => h.Level == 2).Offset, tab.Session.Caret);
+            Check.That(tab.View!.VerticalOffset > 1000, "the changes are not in view");
+            Desk.Shot("guide-changes-" + language);
+
+            // The links in the text lead to its sections.
+            desk.Window.OpenLink("#" + outline.First(h => h.Text == sections[1]).Slug);
+            Check.Equal(outline.First(h => h.Text == sections[1]).Offset, tab.Session.Caret);
+            Check.That(tab.Session.Text.ToString().Contains("(#" + outline.First(h => h.Text == sections[1]).Slug + ")", StringComparison.Ordinal), "the link to " + sections[1]);
+
+            desk.Run("docs.markdown-syntax");
+            Desk.Wait(() => desk.Window.ActiveTab is { IsLoaded: true } other && other != tab, "the reference");
+            Check.That(desk.Window.ActiveTab!.IsReadOnly && desk.Window.ActiveTab.Title.StartsWith("Markdown", StringComparison.Ordinal), desk.Window.ActiveTab.Title);
+            // Each part of it can be drawn, so the picture goes along to the end.
+            var view = desk.Window.View!;
+            for (int last = -1; view.PlacedUnits[^1].Block > last;)
+            {
+                last = view.PlacedUnits[^1].Block;
+                view.ScrollBy(view.ActualHeight * 0.8);
+                Desk.Pause(120);
+                Desk.Shot($"reference-{language}-{last}");
+            }
+            Check.Equal(desk.Window.ActiveTab.Session!.Markdown.Blocks.Count - 1, view.PlacedUnits[^1].Block, "the last block that is drawn");
+        }
+    }
+
+    [UiTest]
     private static void OldVersionsCanBeRestored()
     {
         using var desk = new Desk();

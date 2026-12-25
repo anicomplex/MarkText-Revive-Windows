@@ -2,7 +2,7 @@
 
 <h1 align="center">MarkText Revive</h1>
 
-<p align="center"><b>A native Markdown editor for Windows, written in C# and WPF</b><br><a href="README.md">简体中文</a> · <a href="docs/README.md">User guide</a> · <a href="CHANGELOG.md">Changes</a> (Chinese)</p>
+<p align="center"><b>A native Markdown editor for Windows, written in C# and WPF</b><br><a href="README.md">简体中文</a> · <a href="docs/guide.en.md">User guide</a> · <a href="CHANGELOG.md">Changes</a> (Chinese)</p>
 
 MarkText Revive is a rewrite of [MarkText](https://github.com/marktext/marktext). It keeps the WYSIWYG editing, the look, the themes and the shortcuts of the original, but contains no Electron, WebView2 or other browser engine, and handles large pastes and long documents much faster.
 
@@ -66,9 +66,11 @@ Two things work differently:
 
 ## Install
 
-For Windows 11 x64; ARM64 can be built as well. It needs neither administrator rights nor a separate .NET, and can be installed next to the original. The first start takes over the settings and key bindings of the original without changing its files.
+**[Download the latest version](https://github.com/anicomplex/MarkText-Revive-Windows/releases/latest)**: the installer `MarkText-Revive-Setup-x64.exe`, or `MarkText-Revive-Portable-x64.zip`, which runs without installing.
 
-There is no release yet. When signed in to GitHub, you can open the latest successful run under [Actions](https://github.com/anicomplex/MarkText-Revive-Windows/actions/workflows/revive-windows.yml) and download the installer or the portable version. The program is not signed yet, so Windows may warn about an unknown publisher.
+For Windows 11 x64, and for ARM64 as well. It needs neither administrator rights nor a separate .NET, and can be installed next to the original. The first start takes over the settings and key bindings of the original without changing its files.
+
+The program is not signed yet, so Windows may warn about an unknown publisher.
 
 ## Build from source
 

@@ -27,6 +27,10 @@
   <ItemGroup>
     <Resource Include="Assets/icon.ico" Link="icon.ico" />
     <Content Include="../../LICENSE;../../THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/guide.en.md" Link="Guide/User Guide.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/guide.zh-CN.md" Link="Guide/用户指南.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/markdown.en.md" Link="Guide/Markdown Reference.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/markdown.zh-CN.md" Link="Guide/Markdown 参考.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Fonts/*.ttf;Fonts/*.otf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../marktext/muya/src/assets/styles/fonts/DejaVuSansMono*.ttf" Link="Fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
