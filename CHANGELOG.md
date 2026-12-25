@@ -1,6 +1,6 @@
 # 更新日志
 
-本文件记录 MarkText Revive（Windows 原生版）的变化。原 Electron 版本的历史见 Git 记录。
+本文件记录 MarkText Revive（Windows 原生版）的变化。原 Electron 版本的历史见 [marktext/marktext](https://github.com/marktext/marktext)。
 
 ## 未发布
 

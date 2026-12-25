@@ -1,224 +1,97 @@
-# MarkText Revive
+<p align="center"><img src="docs/images/icon.svg" alt="" width="96" height="96"></p>
 
-**A native Markdown editor for Windows, written in C# and WPF.** It is a rewrite of [MarkText](https://github.com/marktext/marktext) without Electron, WebView2 or any other browser engine, and keeps its WYSIWYG editing, shortcuts and themes.
+<h1 align="center">MarkText Revive</h1>
 
-**Windows 原生的 Markdown 编辑器，使用 C# 和 WPF 编写。** 由 MarkText 重写而来，不含 Electron、WebView2 或其他浏览器内核，保留原版的所见即所得编辑、快捷键和主题。
+<p align="center"><b>Windows 原生的 Markdown 编辑器，使用 C# 和 WPF 编写</b><br><a href="README.en.md">English</a> · <a href="docs/README.zh-CN.md">使用说明</a> · <a href="CHANGELOG.md">更新日志</a></p>
 
-- For Windows 11 x64, with packages for ARM64. No separate .NET installation is needed. / 适用于 Windows 11 x64，也有 ARM64 的包，不需要另装 .NET。
-- User guide / 使用说明: [English](docs/README.md), [简体中文](docs/README.zh-CN.md)
-- [Changes](CHANGELOG.md), [roadmap](ROADMAP.md), [feature parity](FEATURE_PARITY.md), [measurements](PERFORMANCE.md), [architecture](ARCHITECTURE.md)
-- By anicomplex, based on MarkText by Luo Ran and contributors. [MIT License](LICENSE)
+MarkText Revive 由 [MarkText](https://github.com/marktext/marktext) 重写而来。它保留了原版的所见即所得编辑、界面、主题和快捷键，但不含 Electron、WebView2 或其他浏览器内核，处理大段文字和长文档要快得多。
 
-The rewrite is developed on the branch `feature/windows-native-rewrite`. The Electron version is still in this repository, unchanged; the rest of this page is its original README.
+![浅色主题](docs/images/light.png)
 
----
+<details>
+<summary>深色主题</summary>
 
-<p align="center"><img src="docs/assets/logo-small.png" alt="MarkText" width="100" height="100"></p>
+![深色主题](docs/images/one-dark.png)
 
-<h2 align="center">MarkText (Electron version)</h2>
+</details>
 
-<div align="center">
-  <a href="https://twitter.com/intent/tweet?via=marktextme&url=https://github.com/marktext/marktext/&text=What%20do%20you%20want%20to%20say%20to%20app?&hashtags=happyMarkText">
-    <img src="https://img.shields.io/twitter/url/https/github.com/marktext/marktext.svg?style=for-the-badge" alt="twitter">
-  </a>
-</div>
-<div align="center">
-  <strong>:high_brightness: Next generation markdown editor :crescent_moon:</strong><br>
-  A simple and elegant open-source markdown editor that focused on speed and usability.<br>
-  <sub>Available for Linux, macOS and Windows.</sub>
-</div>
+## 比原版快多少
 
-<br>
+粘贴一段文字，到它显示出来所用的时间。两边都是刚启动后的第一次粘贴：
 
-<div align="center">
-  <!-- License -->
-  <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/marktext/marktext.svg" alt="LICENSE">
-  </a>
-  <!-- Downloads total -->
-  <a href="https://github.com/marktext/marktext/releases">
-    <img src="https://img.shields.io/github/downloads/marktext/marktext/total.svg" alt="total download">
-  </a>
-  <!-- Downloads latest release -->
-  <a href="https://github.com/marktext/marktext/releases/latest">
-    <img src="https://img.shields.io/github/downloads/marktext/marktext/latest/total.svg" alt="latest download">
-  </a>
-  <!-- sponsors -->
-  <a href="https://opencollective.com/marktext">
-    <img src="https://opencollective.com/marktext/tiers/silver-sponsors/badge.svg?label=SilverSponsors&color=brightgreen" alt="sponsors">
-  </a>
-</div>
+| 粘贴的内容 | 原版 MarkText | MarkText Revive | 快多少 |
+| --- | ---: | ---: | ---: |
+| 综合 Markdown，1 万字符 | 292 ms | 19.9 ms | 约 15 倍 |
+| 中文文本，10 万字符 | 629 ms | 18.4 ms | 约 34 倍 |
+| 综合 Markdown，10 万字符 | 4.8 秒 | 35.2 ms | 约 137 倍 |
+| 含大量公式，10 万字符 | 8.1 秒 | 16.9 ms | 约 480 倍 |
+| 英文文本，100 万字符 | 5.3 秒 | 28.9 ms | 约 180 倍 |
+| 一张大表格，100 万字符 | 14.2 秒 | 159 ms | 约 89 倍 |
+| 中文文本，100 万字符 | 60 秒内未完成 | 35.8 ms | — |
+| 代码块，10 万字符 | 43 ms | 36.6 ms | 相差不大 |
+| 代码块，1 万字符 | **27 ms** | 37.5 ms | 原版更快 |
 
-<div align="center">
-  <h3>
-    <a href="https://marktext.me">
-      Website
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#features">
-      Features
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#download-and-installation">
-      Downloads
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#development">
-      Development
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#contribution">
-      Contribution
-    </a>
-  </h3>
-</div>
+在长文档里打字，每按一次键所用的时间（中位数）：
 
-<div align="center">
-  <sub>Translations:</sub>
-  <a href="docs/i18n/README-zh_cn.md#readme">
-    <span>:cn:</span>
-  </a>
-  <a href="docs/i18n/README-zh_tw.md#readme">
-    <span>:taiwan:</span>
-  </a>
-  <a href="docs/i18n/README-jp.md#readme">
-    <span>:jp:</span>
-  </a>
-  <a href="docs/i18n/README-fr.md#readme">
-    <span>:fr:</span>
-  </a>
-  <a href="docs/i18n/README-tr.md#readme">
-    <span>:tr:</span>
-  </a>
-  <a href="docs/i18n/README-es.md#readme">
-    <span>:es:</span>
-  </a>
-  <a href="docs/i18n/README-pt.md#readme">
-    <span>:portugal:</span>
-  </a>
-  <a href="docs/i18n/README-kr.md#readme">
-    <span>:kr:</span>
-  </a>
-  <a href="docs/i18n/README-bn.md#readme">
-    <span>:bangladesh:</span>
-  </a>
-</div>
+| 文档 | 原版 MarkText | MarkText Revive |
+| --- | ---: | ---: |
+| 中英混排，10 万字符 | 46 ms | 2.3 ms |
+| 一张大表格，10 万字符 | 65 ms | 2.8 ms |
+| 单行长文本，100 万字符 | 5.3 秒 | 7.0 ms |
 
-<div align="center">
-  <sub>This Markdown editor that could. Built with ❤︎ by
-    <a href="https://github.com/Jocs">Jocs</a> and
-    <a href="https://github.com/marktext/marktext/graphs/contributors">
-      contributors
-    </a>
-    .
-  </sub>
-</div>
+原版的按键时间包含等待下一次屏幕刷新，最多约 16 ms，所以几十毫秒以内的差距没有表中看起来那么大。
 
-<br />
+其他实测结果（没有测量原版的对应项目，不作比较）：启动 427 ms，空闲内存 137 MB；打开 1 MB 文件 376 ms 后可编辑，10 MB 文件 955 ms 后可编辑。
 
-<h2 align="center">Sponsors</h2>
+> 以上数字来自 GitHub Actions 的虚拟机（Windows Server 2025，4 核，无显卡），不是在 Windows 11 电脑上测得的，处理器不同结果也会不同。全部数据、测量方法和没有达到的目标见 [PERFORMANCE.md](PERFORMANCE.md)。
 
-MarkText is an open-source Markdown editor powered by the support of its community. If MarkText improves your workflow, please consider [sponsoring the project](https://github.com/sponsors/marktext). Thank you to all the sponsors ❤️
+## 比原版多了什么
 
-**Special Sponsor**
+- **Typora 主题**：直接导入为 Typora 制作的 `.css` 主题。
+- **历史版本**：每次保存留下一份旧版本，可以比较和恢复，只存在本机。
+- **导出长图**：把整篇文档存成 PNG。
+- **导出预设**：保存常用的导出设置，一键导出。
+- **正文目录**：`[TOC]` 显示为可点击、随标题更新的目录。
+- **公式引用**：支持 `\label`、`\ref` 和 `\eqref`，公式编号在整篇文档中递增。
+- **智能标点**：输入时自动转换弯引号、破折号和省略号，默认关闭。
+- **Mica 背景**：标题栏和侧栏透出桌面壁纸的颜色（Windows 11 22H2 及以上）。
+- **标题栏**：图钉按钮让窗口总在最前；可选显示完整路径、只显示文件名或自动。
 
-<table>
-<tr>
-<td width="182"><a href="https://serpapi.com/?utm_source=marktext"><img src="docs/assets/sponsors/serpapi.png" width="150"></a></td>
-<td align="left"><a href="https://serpapi.com/?utm_source=marktext">Scrape Google and other search engines from our fast, easy, and complete API.</a></td>
-</tr>
-</table>
+还有几处做法不同：
 
-<!-- current-sponsors:start -->
+- **不改动你没编辑的内容**：保存后，没有编辑过的部分逐字节不变。原版会重写整篇文档。
+- **默认不联网**：远程图片和 PlantUML 图表要点击后才加载。
 
-**Current Public Sponsors (3)**
+## 与原版相比还缺什么
 
-[![Current public sponsors](docs/assets/sponsors/current.svg)](https://github.com/sponsors/marktext)
+- 只支持 Windows，没有 macOS 和 Linux 版本。
+- 自定义 CSS 只识别颜色变量；HTML 预览只支持常见的元素和样式。
+- Vega-Lite 图表不支持地图和 `data.url`；Mermaid 图表的外观与原版不完全相同。
+- 没有浏览器开发者工具。
 
-Only active, public GitHub sponsors are listed here. Thank you to our private sponsors as well.
+逐项对照见 [FEATURE_PARITY.md](FEATURE_PARITY.md)。
 
-<!-- current-sponsors:end -->
+## 安装
 
-## Screenshot
+适用于 Windows 11 x64，也可以构建 ARM64 版本。不需要管理员权限，也不用另装 .NET，可以与原版同时安装。首次启动时会读取原版的设置和快捷键，不改动原版的文件。
 
-![](docs/assets/marktext.png?raw=true)
+目前还没有正式发布。登录 GitHub 后，可以在 [Actions](https://github.com/anicomplex/MarkText-Revive-Windows/actions/workflows/revive-windows.yml) 中打开最近一次成功的运行，下载安装版或便携版。程序还没有代码签名，Windows 可能提示“未知发布者”。
 
-## Features
+## 从源代码构建
 
-- Realtime preview (WYSIWYG) and a clean and simple interface to get a distraction-free writing experience.
-- Support [CommonMark Spec](https://spec.commonmark.org), [GitHub Flavored Markdown Spec](https://github.github.com/gfm/) and selective support [Pandoc markdown](https://pandoc.org/MANUAL.html#pandocs-markdown).
-- Markdown extensions such as math expressions (KaTeX), front matter and emojis.
-- Support paragraphs and inline style shortcuts to improve your writing efficiency.
-- Output **HTML** and **PDF** files.
-- Various [themes](https://marktext.me/docs/themes): **Cadmium Light**, **Material Dark** etc.
-- Various editing modes: **Source Code mode**, **Typewriter mode**, **Focus mode**.
-- Paste images directly from clipboard.
+需要 .NET 10 SDK；制作安装程序另需 [NSIS](https://nsis.sourceforge.io)。
 
-## Download and Installation
-
-![platform](https://img.shields.io/static/v1.svg?label=Platform&message=Linux%20x64%2Farm64%20|%20macOS%20x64%2Farm64%20|%20Windows%20x64%2Farm64&style=for-the-badge)
-
-|               ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/mac-pass-sm.png)               |               ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/windows-pass-sm.png)               |              ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/linux-pass-sm.png)              |
-| :-----------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------: |
-| [![Download for macOS](https://img.shields.io/badge/macOS-Download-blue)](https://github.com/marktext/marktext/releases/latest) | [![Download for Windows](https://img.shields.io/badge/Windows-Download-blue)](https://github.com/marktext/marktext/releases/latest) | [![Download for Linux](https://img.shields.io/badge/Linux-Download-blue)](https://github.com/marktext/marktext/releases/latest) |
-
-Want to see new features of the latest version? Please refer to [CHANGELOG](https://marktext.me/docs/changelog).
-
-#### macOS
-
-Requires macOS 13 (Ventura) or later. Universal builds aren't published — pick the matching `arm64` or `x64` installer.
-
-You can either download the latest `marktext-mac-(arm64|x64)-%version%.dmg` from the [release page](https://github.com/marktext/marktext/releases/latest) or install MarkText using [**homebrew cask**](https://github.com/caskroom/homebrew-cask). To use Homebrew-Cask you just need to have [Homebrew](https://brew.sh/) installed.
-
-```bash
-brew install --cask mark-text
+```powershell
+dotnet run --project src/MarkText.Revive
+dotnet test tests/MarkText.Revive.Tests
+pwsh packaging/windows/build.ps1 -Arch x64     # 结果在 artifacts/
 ```
 
-#### Windows
+代码结构见 [ARCHITECTURE.md](ARCHITECTURE.md)，计划见 [ROADMAP.md](ROADMAP.md)。
 
-Requires Windows 10 or 11. Both x64 and arm64 installers are published — pick the architecture that matches your machine.
+## 致谢与许可
 
-Simply download and install MarkText via the setup wizard (`marktext-win-(x64|arm64)-%version%-setup.exe`) and choose whether to install per-user or machine wide. Alternatively, install MarkText using a package manager such as [Chocolatey](https://chocolatey.org/) or [Winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/).
+- 原项目：[marktext/marktext](https://github.com/marktext/marktext)，作者 Luo Ran 与 MarkText 贡献者。`marktext/` 文件夹中的主题、翻译、默认设置和字体取自原版，未作改动。
+- MarkText Revive 作者：[anicomplex](https://github.com/anicomplex)。
 
-To use Chocolatey, you need to have [Chocolatey](https://chocolatey.org/install) installed:
-
-```bash
-choco install marktext
-```
-
-To use Winget, you need to have [Winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/#install-winget) installed:
-
-```bash
-winget install marktext
-```
-
-#### Linux
-
-Please follow the [Linux installation instructions](https://marktext.me/docs/installation).
-
-#### Other
-
-All binaries for Linux, macOS and Windows can be downloaded from the [release page](https://github.com/marktext/marktext/releases/latest). If a version is unavailable for your system, then please open an [issue](https://github.com/marktext/marktext/issues).
-
-## Development
-
-If you wish to build MarkText yourself, please check out our [build instructions](https://marktext.me/docs/dev/build).
-
-- [User documentation](https://marktext.me/docs/introduction)
-- [Developer documentation](https://marktext.me/docs/dev/overview)
-
-If you have any questions regarding MarkText, you are welcome to write an issue. When doing so please use the default format found when opening an issue. Of course, if you submit a PR directly, it will be greatly appreciated.
-
-## Contribution
-
-MarkText is in development, please make sure to read the [Contributing Guide](.github/CONTRIBUTING.md) before making a pull request. Want to add some features to MarkText? Refer to our [roadmap](https://github.com/marktext/marktext/projects) and open issues.
-
-## Contributors
-
-Thank you to all the people who have already contributed to MarkText[[contributors](https://github.com/marktext/marktext/graphs/contributors)].
-
-<a href="https://github.com/marktext/marktext/graphs/contributors"><img src="https://opencollective.com/marktext/contributors.svg?width=890" /></a>
-
-## License
-
-[**MIT**](LICENSE).
+[MIT 许可证](LICENSE)。用到的其他作品见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。

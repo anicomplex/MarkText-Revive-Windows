@@ -1,6 +1,6 @@
 # 功能对照表
 
-对照基准：本仓库 `packages/` 中的 Electron 版本（0.25.0-dev）。依据其源代码、默认设置、快捷键表、菜单和测试整理。
+对照基准：[MarkText 的 Electron 版本](https://github.com/anicomplex/marktext-Revive)（0.25.0-dev）。依据其源代码、默认设置、快捷键表、菜单和测试整理。
 
 - ✅ 已实现，有自动化测试直接覆盖
 - 🔵 已实现，经运行和截图检查，但没有专门的断言

@@ -1,9 +1,5 @@
-node_modules
-packages/*/node_modules
 dist
 out
-packages/*/out
-packages/*/dist
 .DS_Store
 .eslintcache
 *.log*

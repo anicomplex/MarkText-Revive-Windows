@@ -2,11 +2,11 @@ name: MarkText Revive (Windows)
 
 on:
   push:
-    branches: [feature/windows-native-rewrite, develop]
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'packaging/**', 'Directory.Build.props', 'global.json', 'MarkText.Revive.slnx', '.github/workflows/revive-windows.yml']
+    branches: [main]
+    paths: ['src/**', 'marktext/**', 'tests/**', 'benchmarks/**', 'packaging/**', 'Directory.Build.props', 'global.json', 'MarkText.Revive.slnx', '.github/workflows/revive-windows.yml']
     tags: ['revive-v*']
   pull_request:
-    paths: ['src/**', 'tests/**', 'benchmarks/**', 'packaging/**', 'Directory.Build.props', 'global.json', 'MarkText.Revive.slnx', '.github/workflows/revive-windows.yml']
+    paths: ['src/**', 'marktext/**', 'tests/**', 'benchmarks/**', 'packaging/**', 'Directory.Build.props', 'global.json', 'MarkText.Revive.slnx', '.github/workflows/revive-windows.yml']
   workflow_dispatch:
 
 permissions:
@@ -122,7 +122,7 @@ jobs:
           name: benchmark-results-${{ strategy.job-index }}
           path: benchmark-results
 
-  # The same texts in the Electron version of this repository, on the same kind of machine.
+  # The same texts in the Electron version, on the same kind of machine. Its sources are the root, this repository is in revive/.
   benchmark-original:
     name: Performance (Electron version)
     runs-on: windows-latest
@@ -131,12 +131,18 @@ jobs:
     steps:
       - run: git config --global core.longpaths true
       - uses: actions/checkout@v7
+        with:
+          repository: anicomplex/marktext-Revive
+          ref: b35418715b83cc1f83b66014a1d12c52886966fb
+      - uses: actions/checkout@v7
+        with:
+          path: revive
       - uses: actions/setup-dotnet@v5
         with:
-          global-json-file: global.json
+          global-json-file: revive/global.json
       - name: Write the texts
         run: |
-          dotnet build benchmarks/MarkText.Revive.Benchmarks/MarkText.Revive.Benchmarks.csproj -c Release -o out/benchmarks
+          dotnet build revive/benchmarks/MarkText.Revive.Benchmarks/MarkText.Revive.Benchmarks.csproj -c Release -o out/benchmarks
           out/benchmarks/MarkTextReviveBenchmarks.exe --corpus corpus | Out-Host
       - uses: actions/setup-python@v7
         with:
@@ -154,7 +160,7 @@ jobs:
           npm_config_user_agent: pnpm
       - name: Measure
         timeout-minutes: 20
-        run: node benchmarks/Original/measure.mjs --corpus corpus --sizes 10000,100000,1000000 --timeout 60 --output original.json | Tee-Object original.md
+        run: node revive/benchmarks/Original/measure.mjs --corpus corpus --sizes 10000,100000,1000000 --timeout 60 --output original.json | Tee-Object original.md
       - name: Summary
         if: always()
         run: Get-Content original.md | Add-Content $env:GITHUB_STEP_SUMMARY

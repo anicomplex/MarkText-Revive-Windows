@@ -160,14 +160,14 @@ internal sealed partial class MainWindow
         Add("spellchecker.switch-language", "commands.spellchecker.switchLanguage", () => _palette.Choose(
             [.. Services.Spelling.Languages().Select(static l => (SpellChecker.NameOf(l), l))], preferences.String("spellcheckerLanguage"), v => preferences.Set("spellcheckerLanguage", v)), () => preferences.Is("spellcheckerEnabled"));
 
-        const string Home = "https://github.com/anicomplex/marktext-Revive";
-        Add("docs.user-guide", "commands.docs.userGuide", () => Start(Home + "/blob/develop/docs/README.md"));
+        const string Home = "https://github.com/anicomplex/MarkText-Revive-Windows";
+        Add("docs.user-guide", "commands.docs.userGuide", () => Start(Home + "/blob/main/docs/README.md"));
         Add("docs.markdown-syntax", "menu.help.markdownReference", () => Start("https://github.com/marktext/marktext/blob/develop/docs/MARKDOWN_SYNTAX.md"));
-        Add("help.changelog", "menu.help.changelog", () => Start(Home + "/blob/develop/CHANGELOG.md"));
+        Add("help.changelog", "menu.help.changelog", () => Start(Home + "/blob/main/CHANGELOG.md"));
         Add("help.report-bug", "menu.help.reportBug", () => Start(Home + "/issues"));
         Add("help.view-source", "menu.help.viewSource", () => Start(Home));
         Add("file.check-update", "menu.help.checkUpdates", () => Start(Home + "/releases"));
-        Add("help.license", "menu.help.license", () => Start(Home + "/blob/develop/LICENSE"));
+        Add("help.license", "menu.help.license", () => Start(Home + "/blob/main/LICENSE"));
         Add("help.about", "menu.help.about", () => AboutDialog.Show(this));
         return commands;
     }

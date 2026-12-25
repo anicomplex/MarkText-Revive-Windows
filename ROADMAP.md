@@ -1,6 +1,6 @@
 # MarkText Revive 路线图
 
-MarkText Revive 是 MarkText 的 Windows 原生重写版：C#、.NET 10、WPF，不含 Electron、Chromium 或 WebView2。原 Electron 版本仍完整保留在 `packages/` 中。
+MarkText Revive 是 MarkText 的 Windows 原生重写版：C#、.NET 10、WPF，不含 Electron、Chromium 或 WebView2。原 Electron 版本在 [marktext/marktext](https://github.com/marktext/marktext)。
 
 状态标记：✅ 完成 · 🟡 进行中 · ⬜ 未开始。“完成”指代码已实现并有测试或实际运行结果支撑；只在 Wine 或 CI 上验证、尚未在真实 Windows 11 上验证的内容会单独注明。
 
@@ -45,7 +45,7 @@ MarkText Revive 是 MarkText 的 Windows 原生重写版：C#、.NET 10、WPF，
 - ✅ 安装程序与便携版在 CI 的 Windows Server 2025 上构建；安装、启动、升级、卸载由 `packaging/windows/verify.ps1` 检查
 - ✅ 使用说明
 - ⬜ 代码签名（需要证书；没有签名时 SmartScreen 会提示）
-- ⬜ 在真实 Windows 11 上完成验收后，再讨论合并到 `develop`
+- ⬜ 在真实 Windows 11 上完成验收后，发布第一个正式版本
 
 ## 阶段 7：超出原版的功能 🟡
 

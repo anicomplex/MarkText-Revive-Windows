@@ -16,8 +16,8 @@
   <ItemGroup>
     <None Include="Data/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Fixtures of the original engine double as regression data for the rewrite. -->
-    <None Include="../../packages/muya/test/spec/fixtures/**" LinkBase="Data/muya" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../packages/desktop/test/unit/data/**" LinkBase="Data/desktop" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../packages/muya/src/assets/styles/fonts/DejaVuSansMono.ttf" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../marktext/muya/test/spec/fixtures/**" LinkBase="Data/muya" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../marktext/desktop/test/unit/data/**" LinkBase="Data/desktop" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../marktext/muya/src/assets/styles/fonts/DejaVuSansMono.ttf" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

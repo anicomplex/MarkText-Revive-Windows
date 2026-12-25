@@ -8,16 +8,16 @@
 
   <!-- Defaults, translations and themes are shared with the original application instead of being copied. -->
   <PropertyGroup>
-    <OriginalDesktop>$(MSBuildThisFileDirectory)../../packages/desktop/</OriginalDesktop>
+    <OriginalDesktop>$(MSBuildThisFileDirectory)../../marktext/desktop/</OriginalDesktop>
     <OriginalAssets>$(OriginalDesktop)src/renderer/src/assets/</OriginalAssets>
-    <OriginalMuya>$(MSBuildThisFileDirectory)../../packages/muya/src/assets/</OriginalMuya>
+    <OriginalMuya>$(MSBuildThisFileDirectory)../../marktext/muya/src/assets/</OriginalMuya>
   </PropertyGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Resources/*" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(OriginalDesktop)static/preference.json" LogicalName="preference.json" Link="Resources/preference.json" />
     <EmbeddedResource Include="$(OriginalDesktop)static/locales/*.json" LogicalName="locale.%(Filename).json" WithCulture="false" Link="Resources/locales/%(Filename).json" />
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../packages/muya/src/locales/*.ts" Exclude="$(MSBuildThisFileDirectory)../../packages/muya/src/locales/index.ts" LogicalName="editor.%(Filename).ts" WithCulture="false" Link="Resources/editor-locales/%(Filename).ts" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../marktext/muya/src/locales/*.ts" Exclude="$(MSBuildThisFileDirectory)../../marktext/muya/src/locales/index.ts" LogicalName="editor.%(Filename).ts" WithCulture="false" Link="Resources/editor-locales/%(Filename).ts" />
     <EmbeddedResource Include="$(OriginalAssets)themes/*.theme.css" LogicalName="theme.%(Filename)%(Extension)" Link="Resources/themes/%(Filename).css" />
     <EmbeddedResource Include="$(OriginalAssets)themes/prismjs/*.theme.css" LogicalName="prism.%(Filename)%(Extension)" Link="Resources/prism/%(Filename).css" />
     <EmbeddedResource Include="$(OriginalAssets)themes/export/*.theme.css" LogicalName="export.%(Filename)%(Extension)" Link="Resources/export/%(Filename).css" />

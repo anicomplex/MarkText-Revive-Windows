@@ -1,5 +1,4 @@
 <Project>
-  <!-- Shared settings for the native Windows rewrite (src/, tests/, benchmarks/). The Electron app under packages/ does not use MSBuild. -->
   <PropertyGroup>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
@@ -13,7 +12,7 @@
     <Company>anicomplex</Company>
     <Product>MarkText Revive</Product>
     <Copyright>Copyright (c) 2017-present Luo Ran, MarkText contributors and anicomplex</Copyright>
-    <RepositoryUrl>https://github.com/anicomplex/marktext-Revive</RepositoryUrl>
+    <RepositoryUrl>https://github.com/anicomplex/MarkText-Revive-Windows</RepositoryUrl>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>

@@ -69,7 +69,7 @@ internal static class AboutDialog
         Line($".NET {Environment.Version}  ·  {System.Runtime.InteropServices.RuntimeInformation.OSDescription}", 12, false, 4);
         // The name of the original is put in here, because in translations it is replaced by the one of this program.
         Line(services.Texts.Format("revive.aboutNative", ("original", "MarkText")), 13, false, 14);
-        var author = Ui.Button(services.Texts.Format("revive.aboutAuthor", ("name", Author)), () => owner.OpenLink("https://github.com/anicomplex/marktext-Revive"));
+        var author = Ui.Button(services.Texts.Format("revive.aboutAuthor", ("name", Author)), () => owner.OpenLink("https://github.com/anicomplex/MarkText-Revive-Windows"));
         author.HorizontalAlignment = HorizontalAlignment.Center;
         author.Margin = new Thickness(0, 14, 0, 0);
         panel.Children.Add(author);

@@ -1,7 +1,7 @@
 // Measures how the Electron version takes the same texts that MarkText.Revive.Benchmarks uses.
 //
 //   MarkTextReviveBenchmarks.exe --corpus corpus          writes the texts
-//   pnpm install && pnpm run build                        builds the Electron version, or use an installed one
+//   pnpm install && pnpm run build                        in the sources of the Electron version, or use an installed one
 //   node benchmarks/Original/measure.mjs --corpus corpus [--app <folder with its package.json>] [--executable <MarkText.exe>]
 //        [--kinds text,table] [--sizes 10000,100000] [--timeout 60] [--output original.json]
 import { createRequire } from 'node:module'

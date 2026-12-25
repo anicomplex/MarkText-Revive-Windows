@@ -1,6 +1,6 @@
 # 性能
 
-除注明之处外，本文的数字全部来自 GitHub Actions 的一次运行（[51715063476](https://github.com/anicomplex/marktext-Revive/actions/runs/51715063476)，提交 `1a635f6`），没有推算。
+除注明之处外，本文的数字全部来自 GitHub Actions 的一次运行（[51715063476](https://github.com/anicomplex/marktext-Revive/actions/runs/51715063476)，提交 `1a635f6`），没有推算。这些运行和提交都在原先的开发仓库 anicomplex/marktext-Revive 中；移到本仓库时，提交的编号变了，内容没有变。
 
 > **这些数字不是在 Windows 11 上测得的。** 测试机是云端虚拟机：Windows Server 2025（与 Windows 11 24H2 同一内核版本 26100），4 个虚拟核心，16 GB 内存，没有物理显卡，屏幕 1024×768。真实 Windows 11 电脑上的结果需要用[下面的方法](#如何测量)自行测量。
 
@@ -33,7 +33,7 @@
 
 ## 粘贴：与原版对比
 
-原版是本仓库 `packages/` 中的 Electron 版本，在同类虚拟机上用相同的文本测量。单位为毫秒，括号中是界面最长停顿。
+原版是 [anicomplex/marktext-Revive](https://github.com/anicomplex/marktext-Revive) 中未改动的 Electron 版本，在同类虚拟机上用相同的文本测量。单位为毫秒，括号中是界面最长停顿。
 
 比较时请看“第一次粘贴”和“原 Electron 版”两列：它们都是每种文本重新启动一次程序，空闲 1.5 秒后粘贴。“使用中”是 Revive 已经粘贴过其他文本之后的结果。
 
@@ -144,11 +144,11 @@ MarkTextReviveBenchmarks.exe --app 便携版文件夹\MarkTextRevive.exe
 
 测量时不要遮挡或最小化窗口，并接通电源。结果是一个 Markdown 文件，包含系统与处理器信息。
 
-原版用同样的文本测量：
+原版用同样的文本测量，在 Electron 版本的源码文件夹里运行：
 
 ```
 MarkTextReviveBenchmarks.exe --corpus corpus
 pnpm install
 pnpm run build
-node benchmarks/Original/measure.mjs --corpus corpus --sizes 10000,100000,1000000
+node 本仓库/benchmarks/Original/measure.mjs --corpus corpus --sizes 10000,100000,1000000
 ```

@@ -2,6 +2,8 @@
 
 ## 原版的瓶颈
 
+（本节的路径指[原版仓库](https://github.com/marktext/marktext)中的文件。）
+
 在原版中粘贴大量内容时，下面这些工作全部同步发生在渲染进程的主线程上：
 
 1. `packages/muya/src/clipboard/paste.ts` 解析整段文本，为**每一个**块建立对象和 DOM 节点。没有视口虚拟化，屏幕外的内容同样要创建、排版。10 万字符的 Markdown 约产生 28,000 个元素，含公式的文档约 180,000 个。
@@ -41,7 +43,7 @@
 | `benchmarks/MarkText.Revive.Benchmarks` | 性能基准；`benchmarks/Original` 用同样的文本测量原版 |
 | `packaging/windows` | 安装程序、便携包与其检查脚本 |
 
-语言文件、主题、默认设置直接链接自 `packages/`，不复制，两个版本保持一致。
+语言文件、主题、默认设置取自原版，未作改动，放在 `marktext/` 中，文件夹结构与原版的 `packages/` 相同。
 
 ## 文本与解析
 
