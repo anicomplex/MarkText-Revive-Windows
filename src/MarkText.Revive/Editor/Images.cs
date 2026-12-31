@@ -60,8 +60,7 @@ internal sealed class ImageStore
         if (_entries.TryGetValue(address, out var entry)) return entry;
         entry = _entries[address] = new ImageEntry(address);
         // A path on another computer would send the user's credentials there, so it counts as remote as well.
-        bool isRemote = IsRemote(address) || address.StartsWith(@"\\", StringComparison.Ordinal);
-        if (isRemote && !LoadsRemote && !_allowed.Contains(address)) entry.State = ImageState.Blocked;
+        if (!Allows(address)) entry.State = ImageState.Blocked;
         else Load(entry);
         return entry;
     }
@@ -105,7 +104,10 @@ internal sealed class ImageStore
 
     public static async Task<string> DownloadTextAsync(string address) => await s_http.Value.GetStringAsync(address);
 
-    private static async Task<byte[]> ReadAsync(string address)
+    /// <summary>Whether a document may load a picture from there.</summary>
+    public bool Allows(string address) => LoadsRemote || _allowed.Contains(address) || !IsRemote(address) && !address.StartsWith(@"\\", StringComparison.Ordinal);
+
+    public static async Task<byte[]> ReadAsync(string address)
     {
         if (IsRemote(address)) return await s_http.Value.GetByteArrayAsync(address);
         if (address.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
@@ -118,7 +120,7 @@ internal sealed class ImageStore
         return await File.ReadAllBytesAsync(address);
     }
 
-    private static void Decode(ImageEntry entry, byte[] bytes)
+    public static void Decode(ImageEntry entry, byte[] bytes)
     {
         if (Svg.LooksLikeSvg(bytes))
         {
@@ -146,7 +148,7 @@ internal sealed class ImageStore
         (entry.Source, entry.Size) = (bitmap, turn >= 5 ? new Size(height, width) : new Size(width, height));
     }
 
-    private static int Orientation(BitmapFrame frame)
+    public static int Orientation(BitmapFrame frame)
     {
         try { return frame.Metadata is BitmapMetadata metadata && metadata.GetQuery("System.Photo.Orientation") is ushort value ? value : 1; }
         catch (Exception e) when (e is NotSupportedException or ArgumentException or InvalidOperationException or IOException) { return 1; }

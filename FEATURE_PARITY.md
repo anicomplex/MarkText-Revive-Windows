@@ -84,7 +84,8 @@
 | 崩溃恢复、恢复上次的标签与位置 | ✅ | |
 | 导出 HTML | ✅ | 单文件，不含脚本 |
 | 导出 PDF、打印 | ✅ | 页眉页脚、目录、页面设置；用户 CSS 导出主题只用于 HTML |
-| Pandoc 导入导出 | 🟠 | 需自行安装 Pandoc；参数有测试，未逐一格式验证 |
+| 导出 Word、OpenDocument、RTF、EPUB、LaTeX、rst、Org、MediaWiki、Textile | ✅ | 内置，不需要 Pandoc。.docx 通过 Open XML SDK 校验，EPUB 通过 EPUBCheck，LaTeX 用 XeLaTeX 编译过，其余用 LibreOffice、docutils、Emacs 等读取过；没有在 Microsoft Word 中打开过 |
+| Pandoc 导入，以及用 Pandoc 导出 | 🟠 | 需自行安装 Pandoc；参数有测试，未逐一格式验证 |
 | 命令行参数 | 🔵 | 与原版相同的参数 |
 | 单实例、多窗口 | 🔵 | |
 | 读取原版设置、快捷键、图片文件夹与图床选择 | ✅ | 首次启动时读取一次，不改动原版文件 |
@@ -102,5 +103,5 @@
 | 正文中的 `[TOC]` 目录 | ✅ | 最多显示 1000 个标题 |
 | 公式引用 | ✅ | |
 | 导出长图 | ✅ | PNG；每张最高 65,000 像素 |
-| 导出预设 | ✅ | HTML、PDF、长图；Pandoc 格式不支持预设 |
+| 导出预设 | ✅ | HTML、PDF、长图；其他格式没有设置项，不需要预设 |
 | 智能标点 | ✅ | 默认关闭 |

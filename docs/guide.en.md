@@ -36,7 +36,8 @@ This guide opens for reading only. Hold `Ctrl` and click a link to follow it, an
 ### Export
 
 - HTML, PDF, long images and printing. Settings that you use often can become presets.
-- With [Pandoc](https://pandoc.org) installed, Word, EPUB and other formats can be imported and exported.
+- Word, OpenDocument, RTF, EPUB, LaTeX, reStructuredText, Org, MediaWiki and Textile, without other software and without the internet.
+- With [Pandoc](https://pandoc.org) installed, Word, EPUB and other files can be imported as Markdown.
 
 ### Privacy
 
@@ -114,9 +115,21 @@ Fonts, sizes and widths that you have changed in the preferences go before those
 
 ### Export
 
-Choose HTML, PDF or a long image under File → Export. Save as Preset… in the export window puts your settings into the Export menu for one click.
+Choose a format under File → Export. HTML, PDF and long images open a window with settings first, all others only ask where to save.
+
+Save as Preset… in the export window puts your settings into the Export menu for one click.
 
 A preset replaces only files that it has written itself, and asks before it replaces any other.
+
+How the formats differ:
+
+- **Word, OpenDocument**: headings, lists, tables and footnotes are real ones, and formulas can be edited in the word processor. Images and diagrams are inside the file.
+- **RTF**: the same, but formulas become images.
+- **EPUB**: every heading of level 1 starts a chapter, and there is a table of contents.
+- **LaTeX**: compile it with XeLaTeX or LuaLaTeX.
+- **LaTeX, reStructuredText, Org, MediaWiki, Textile**: these cannot hold images and only say where they are. Diagrams and images that had to be converted are saved in a folder next to the file, "name_media"; move it along with the file. Images for MediaWiki have to be uploaded separately.
+
+Images from the internet that are not loaded yet, and missing ones, appear in these formats as their description in brackets or as a link.
 
 ### The window
 
@@ -146,6 +159,12 @@ MarkTextRevive.exe [options] [files or folders…]
 ```
 
 ## Changelog
+
+### 1.0.3 (January 1, 2027)
+
+- Exporting to Word, OpenDocument, RTF, EPUB, LaTeX, reStructuredText, Org, MediaWiki and Textile no longer needs Pandoc. It works right after installing, without the internet.
+- These nine formats are in the menu File → Export and in the command palette, and can have shortcuts.
+- Importing Word, EPUB and other files as Markdown still needs Pandoc.
 
 ### 1.0.2 (December 31, 2026)
 

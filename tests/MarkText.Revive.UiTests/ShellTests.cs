@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using MarkText.Revive.Core.Export;
+using MarkText.Revive.Core.Export.Documents;
 using MarkText.Revive.Core.IO;
 using MarkText.Revive.Core.Settings;
 using MarkText.Revive.Core.Theming;
@@ -221,6 +222,61 @@ internal static class ShellTests
     }
 
     [UiTest]
+    private static void DocumentsForOtherProgramsAreWritten()
+    {
+        using var desk = new Desk();
+        const string Drawn = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"60\"><rect width=\"120\" height=\"60\" fill=\"teal\"/></svg>";
+        desk.Write("drawn.svg", Drawn);
+        desk.Write("broken.png", "this is no picture");
+        var tab = desk.Open("source.md", "# 标题 Title\n\n[TOC]\n\n## Part\n\nText **bold** with $\\frac{a}{b}$ and ![svg](drawn.svg) and ![gone](broken.png) and ![far](https://example.invalid/x.png).\n\n" +
+            "| a | 中文 |\n|---|--:|\n| 1 | 2 |\n\n$$\\sum_{i=1}^n i$$\n\n```mermaid\ngraph LR\nA-->B\n```\n\n- [x] done\n- two\n");
+        string folder = Program.ShotFolder is { } shots ? Directory.CreateDirectory(Path.Combine(shots, "documents")).FullName : Directory.CreateDirectory(Path.Combine(desk.Folder, "out")).FullName;
+        foreach (var format in DocumentExport.Formats)
+        {
+            Check.That(desk.Window.Commands["file.export-file." + format.Id].IsEnabled, format.Id + " can be chosen");
+            string path = Path.Combine(folder, "source" + format.Extension);
+            var write = Exporting.WriteDocumentAsync(desk.Window, tab, format, path);
+            Desk.Wait(() => write.IsCompleted, format.Id);
+            write.GetAwaiter().GetResult();
+            byte[] file = File.ReadAllBytes(path);
+            Check.That(file.Length > 300, format.Id + " has content");
+            if (format.Id is "docx" or "odt" or "epub")
+            {
+                using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(file));
+                Check.Equal(2, zip.Entries.Count(static e => e.FullName.EndsWith(".png", StringComparison.Ordinal)), format.Id + " has the drawing and the diagram");
+            }
+            else if (format.LinksPictures)
+            {
+                string text = File.ReadAllText(path);
+                Check.That(text.Contains(format.Id == "mediawiki" ? "File:picture-" : "source_media/picture-", StringComparison.Ordinal), format.Id + " points to the diagram");
+                Check.That(format.Id == "tex" == !text.Contains("drawn.svg", StringComparison.Ordinal), format.Id + " points to the drawing");
+            }
+            else Check.Equal(4, System.Text.RegularExpressions.Regex.Matches(System.Text.Encoding.ASCII.GetString(file), @"\\pngblip").Count, "RTF has two pictures and two formulas");
+        }
+        Check.That(Directory.GetFiles(Path.Combine(folder, "source_media")).Length >= 2, "pictures next to the documents");
+
+        // A photo of 40 × 20 pixels that the camera has marked as standing.
+        const string Photo = "/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAUACgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAQG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AmAJGgAAAAAAAAAAf/9k=";
+        // Wine cannot read what the camera has written, Windows can.
+        if (MarkText.Revive.Editor.ImageStore.Orientation(System.Windows.Media.Imaging.BitmapFrame.Create(new MemoryStream(Convert.FromBase64String(Photo)))) == 1)
+        {
+            Check.That(System.Runtime.InteropServices.NativeLibrary.TryGetExport(System.Runtime.InteropServices.NativeLibrary.Load("ntdll.dll"), "wine_get_version", out _), "Windows reads how a photo stands");
+            Console.WriteLine("     photos that stand were not checked, Wine does not know them");
+            return;
+        }
+        var photo = desk.Open("photo.md", $"![photo](data:image/jpeg;base64,{Photo})\n");
+        string word = Path.Combine(desk.Folder, "photo.docx");
+        var writing = Exporting.WriteDocumentAsync(desk.Window, photo, DocumentExport.Formats[0], word);
+        Desk.Wait(() => writing.IsCompleted, "photo");
+        writing.GetAwaiter().GetResult();
+        using var package = System.IO.Compression.ZipFile.OpenRead(word);
+        using var stream = new MemoryStream();
+        using (var picture = package.Entries.Single(static e => e.FullName.StartsWith("word/media/", StringComparison.Ordinal)).Open()) picture.CopyTo(stream);
+        var frame = System.Windows.Media.Imaging.BitmapFrame.Create(new MemoryStream(stream.ToArray()));
+        Check.Equal((20, 40), (frame.PixelWidth, frame.PixelHeight), "the photo stands");
+    }
+
+    [UiTest]
     private static void EveryMenuOpens()
     {
         using var desk = new Desk(static s =>
@@ -243,6 +299,13 @@ internal static class ShellTests
                 Check.That(item.Items.Count > 0, item.Header + " is empty");
                 foreach (var inner in item.Items.OfType<MenuItem>()) Check.That(inner.Header is not string text || !text.StartsWith("menu.", StringComparison.Ordinal) && !text.StartsWith("commands.", StringComparison.Ordinal), "missing text " + inner.Header);
                 if (item == menu.Items[2]) Desk.Shot("shell-menu-paragraph");
+                if (item == menu.Items[0] && item.Items.OfType<MenuItem>().FirstOrDefault(static i => Equals(i.Header, AppServices.Current["menu.file.export"])) is { } export)
+                {
+                    export.IsSubmenuOpen = true;
+                    Desk.Settle();
+                    Desk.Shot("shell-menu-export");
+                    Check.That(export.Items.OfType<MenuItem>().Count() >= DocumentExport.Formats.Length + 4 && export.Items.OfType<MenuItem>().All(static i => i.Header is not string text || !text.StartsWith("revive.", StringComparison.Ordinal)), "every format has a name in the menu");
+                }
             }
             menu.IsOpen = false;
         }

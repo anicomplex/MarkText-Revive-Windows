@@ -2,6 +2,14 @@
 
 本文件记录 MarkText Revive（Windows 原生版）的变化。原 Electron 版本的历史见 [marktext/marktext](https://github.com/marktext/marktext)。
 
+## 1.0.3（2027-01-01）
+
+- 导出 Word（.docx）、OpenDocument（.odt）、RTF、EPUB、LaTeX、reStructuredText、Org、MediaWiki 和 Textile 改为程序内置，不需要 Pandoc，也不联网；没有引入第三方库。
+- Word 和 OpenDocument 中的标题、列表、合并单元格、脚注、目录链接和公式都是对应格式的原生内容；RTF 的公式为图片。
+- Mermaid 等图表和 SVG、WebP、BMP 图片转换为 PNG；照片按拍摄方向转正。
+- 网络图片只有在已经允许加载时才会放进文件；脚本、`javascript:` 链接和无法解析的 LaTeX 公式代码不会带到导出文件里。
+- “用 Pandoc 转换”菜单仍可在偏好设置中打开；导入其他格式仍然需要 Pandoc。
+
 ## 1.0.2（2026-12-31）
 
 - 修复：直接写在文档里的图片（`data:image/…;base64,…`）超过约 24,000 个字符时，所在段落被切成几块排版，图片语法被切断，显示成大段乱码。

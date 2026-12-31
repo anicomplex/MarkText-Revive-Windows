@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using MarkText.Revive.Core.Export;
+using MarkText.Revive.Core.Export.Documents;
 using MarkText.Revive.Core.IO;
 using MarkText.Revive.Editor;
 
@@ -51,6 +52,7 @@ internal sealed partial class MainWindow
         Add("file.export-file.html", "menu.file.exportHtml", () => ExportDialog.Show(this, ActiveTab!, ExportFormat.Html), HasTab);
         Add("file.export-file.pdf", "menu.file.exportPdf", () => ExportDialog.Show(this, ActiveTab!, ExportFormat.Pdf), HasTab);
         Add("file.export-file.image", "revive.exportImage", () => ExportDialog.Show(this, ActiveTab!, ExportFormat.Image), HasTab);
+        foreach (var format in DocumentExport.Formats) Add("file.export-file." + format.Id, "revive.exportAs." + format.Id, () => Exporting.ToDocument(this, ActiveTab!, format), HasTab);
         Add("file.export-with-preset", "revive.exportWithPreset", ChoosePreset, () => HasTab() && Services.Presets.Items.Count > 0);
         Add("file.manage-export-presets", "revive.managePresets", () => ExportDialog.ManagePresets(this));
         Add("file.print", "menu.file.print", () => Exporting.Print(this, ActiveTab!), HasTab);
@@ -288,6 +290,12 @@ internal sealed partial class MainWindow
                     export.Items.Add(CommandItem("file.export-file.html"));
                     export.Items.Add(CommandItem("file.export-file.pdf"));
                     export.Items.Add(CommandItem("file.export-file.image"));
+                    foreach (var format in DocumentExport.Formats)
+                    {
+                        // Files for word processors and readers, then those for people who write markup.
+                        if (format.Id is "docx" or "tex") export.Items.Add(MenuItems(["-"]).First());
+                        export.Items.Add(CommandItem("file.export-file." + format.Id));
+                    }
                     export.Items.Add(MenuItems(["-"]).First());
                     foreach (var preset in Services.Presets.Items) export.Items.Add(Ui.MenuItem(preset.Name, () => Exporting.Run(this, ActiveTab!, preset), isEnabled: ActiveTab is { IsLoaded: true }));
                     export.Items.Add(CommandItem("file.manage-export-presets"));

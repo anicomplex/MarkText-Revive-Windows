@@ -27,7 +27,7 @@ MarkText Revive 是 MarkText 的 Windows 原生重写版：C#、.NET 10、WPF，
 ## 阶段 4：界面与功能迁移 ✅
 
 - ✅ 标签页、文件树、大纲、全局搜索、命令面板、偏好设置、主题、14 种界面语言、快捷键
-- ✅ 导出 HTML、PDF、打印、Pandoc 导入导出
+- ✅ 导出 HTML、PDF、打印；内置导出 Word、EPUB、LaTeX 等九种格式；Pandoc 导入
 - ✅ 自动保存、崩溃恢复、原版设置迁移
 - ✅ 与原版逐屏对比并调整视觉细节（在 Wine 中截图对比）
 

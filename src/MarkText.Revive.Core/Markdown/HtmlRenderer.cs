@@ -16,6 +16,9 @@ public sealed record HtmlRenderOptions
 
     /// <summary>Writes line breaks in tight list items as elements, for pages where paragraphs show them by style.</summary>
     public bool BreaksInItems { get; init; }
+
+    /// <summary>Writes every line break of the source as an element, for readers that do not know the style of a page.</summary>
+    public bool BreaksEverywhere { get; init; }
     public bool ShowFrontMatter { get; init; }
 
     /// <summary>Overrides for rich content. A null result falls back to the plain rendering.</summary>
@@ -321,7 +324,7 @@ public sealed class HtmlRenderer
             switch (node.Kind)
             {
                 case InlineKind.Text: AppendEscaped(source.AsSpan(node.Start, node.End - node.Start)); break;
-                case InlineKind.SoftBreak: _out.Append(_options.SoftBreakAsSpace ? " " : _breaksLines ? "<br />\n" : "\n"); break;
+                case InlineKind.SoftBreak: _out.Append(_options.SoftBreakAsSpace ? " " : _breaksLines || _options.BreaksEverywhere ? "<br />\n" : "\n"); break;
                 case InlineKind.HardBreak: _out.Append("<br />\n"); break;
                 case InlineKind.Escape or InlineKind.Entity or InlineKind.Emoji: AppendEscaped(node.Literal); break;
                 case InlineKind.Code: _out.Append("<code>"); AppendEscaped(node.Literal); _out.Append("</code>"); break;

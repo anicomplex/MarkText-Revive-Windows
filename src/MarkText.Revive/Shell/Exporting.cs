@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows.Controls;
 using MarkText.Revive.Core.Diagrams;
 using MarkText.Revive.Core.Export;
+using MarkText.Revive.Core.Export.Documents;
 using MarkText.Revive.Core.IO;
 using MarkText.Revive.Editor;
 using MarkText.Revive.Printing;
@@ -11,7 +12,7 @@ using Microsoft.Win32;
 
 namespace MarkText.Revive.Shell;
 
-/// <summary>Everything that turns a document into something else: HTML, PDF, pictures, paper and the formats of Pandoc.</summary>
+/// <summary>Everything that turns a document into something else: HTML, PDF, pictures, paper and files for other programs.</summary>
 internal static class Exporting
 {
     private static string TitleOf(DocumentTab tab)
@@ -166,6 +167,57 @@ internal static class Exporting
             at += top.Length;
         }
         return answers;
+    }
+
+    // ---- Documents for other programs --------------------------------------------------------------------------
+
+    /// <summary>Writes a file for Word, LibreOffice, e-book readers and others. Everything for it is part of this program.</summary>
+    public static async void ToDocument(MainWindow window, DocumentTab tab, DocumentFormat format)
+    {
+        if (AskPath(window, tab, format.Label, format.Extension) is not { } path) return;
+        try { await WriteDocumentAsync(window, tab, format, path); }
+        catch (OperationCanceledException) { return; }
+        catch (Exception e) when (IsExportError(e))
+        {
+            Fail(window, format.Label, e);
+            return;
+        }
+        Report(window, path, format.LinksPictures);
+    }
+
+    public static async Task WriteDocumentAsync(MainWindow window, DocumentTab tab, DocumentFormat format, string path)
+    {
+        var services = window.Services;
+        var session = tab.Session!;
+        var preferences = services.Preferences;
+        var settings = ExportSettings.Load(ExportDialog.SettingsPath(services));
+        var (text, syntax) = (session.Text, session.Markdown.Options);
+        var images = new ImageStore();
+        images.Adopt(services.Editor.Images);
+        var colors = new DiagramColors("#ffffff", "#1f2328", "Open Sans", preferences.String("mermaidLightTheme"), Svg.MeasureHand, preferences.String("sequenceTheme") == "simple");
+        var answers = CollectAnswers(session, services.Editor.Diagrams);
+        string? source = tab.Folder;
+        var options = new DocumentOptions
+        {
+            Settings = settings, Syntax = syntax, Title = TitleOf(tab), Language = services.Texts.Language, ContentsTitle = settings.TocTitle.Length > 0 ? settings.TocTitle : services["revive.contents"],
+            SoftBreakAsSpace = preferences.Is("softNewlineAsSpace"), DocumentFolder = source, OutputPath = path,
+        };
+        await WithProgress(window, "menu.file.export", (_, stop) => PagePrinter.RunAsync(() =>
+        {
+            var pictures = new DocumentPictures(images, source, format, colors, answers, text, syntax, stop);
+            var (file, linked) = DocumentExport.Build(text, format, options with { Picture = pictures.Load, Diagram = pictures.Draw, Formula = pictures.Set });
+            stop.ThrowIfCancellationRequested();
+            string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+            foreach (var (name, bytes) in linked)
+            {
+                string picture = Path.Combine(folder, name.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+                // The name says what is in it, so a file of this name is the same picture.
+                if (!File.Exists(picture)) TextFile.WriteAtomic(picture, bytes);
+            }
+            TextFile.WriteAtomic(path, file);
+            return Task.FromResult(true);
+        }));
     }
 
     // ---- Pages -------------------------------------------------------------------------------------------------

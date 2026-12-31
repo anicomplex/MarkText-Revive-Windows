@@ -101,6 +101,15 @@ paragraph.table-of-contents
 window.import-theme	
 window.open-theme-folder	
 file.export-file.image	
+file.export-file.docx	
+file.export-file.odt	
+file.export-file.rtf	
+file.export-file.epub	
+file.export-file.tex	
+file.export-file.rst	
+file.export-file.org	
+file.export-file.mediawiki	
+file.export-file.textile	
 file.export-with-preset	
 file.manage-export-presets	
 file.show-history	

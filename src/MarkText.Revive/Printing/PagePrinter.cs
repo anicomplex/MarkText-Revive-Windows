@@ -306,7 +306,7 @@ internal sealed partial class PagePrinter
         return true;
     });
 
-    private static Task<T> RunAsync<T>(Func<Task<T>> work)
+    public static Task<T> RunAsync<T>(Func<Task<T>> work)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>

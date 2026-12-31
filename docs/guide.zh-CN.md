@@ -36,7 +36,8 @@ MarkText Revive 是 Windows 原生的 Markdown 编辑器，使用 C# 和 WPF 编
 ### 导出
 
 - HTML、PDF、长图和打印，常用的设置可以存为预设。
-- 安装 [Pandoc](https://pandoc.org) 后，可以导入和导出 Word、EPUB 等格式。
+- 直接导出 Word、OpenDocument、RTF、EPUB、LaTeX、reStructuredText、Org、MediaWiki 和 Textile，不需要另装软件，也不联网。
+- 安装 [Pandoc](https://pandoc.org) 后，可以把 Word、EPUB 等文件导入为 Markdown。
 
 ### 隐私
 
@@ -114,9 +115,21 @@ MarkText Revive 是 Windows 原生的 Markdown 编辑器，使用 C# 和 WPF 编
 
 ### 导出
 
-在“文件 → 导出”中选择 HTML、PDF 或长图。在导出窗口中点“存为预设…”，以后就能从“导出”菜单一键导出。
+在“文件 → 导出”中选择格式。HTML、PDF 和长图会先打开设置窗口，其他格式直接选择保存位置。
+
+在导出窗口中点“存为预设…”，以后就能从“导出”菜单一键导出。
 
 预设只会直接替换它自己生成过的文件，遇到其他同名文件会先问你。
+
+各种格式的差别：
+
+- **Word、OpenDocument**：标题、列表、表格和脚注都是真正的对应格式，公式可以在文字处理软件里继续编辑。图片和图表放在文件里。
+- **RTF**：公式变成图片，其余相同。
+- **EPUB**：每个一级标题是一章，带目录。
+- **LaTeX**：请用 XeLaTeX 或 LuaLaTeX 编译。
+- **LaTeX、reStructuredText、Org、MediaWiki、Textile**：这些格式不能包含图片，文件里只写图片的位置。图表和需要转换的图片保存在旁边的“文件名_media”文件夹，移动文件时请一起带上。MediaWiki 的图片要另外上传。
+
+还没有加载的网络图片和找不到的图片，在这些格式里显示为方括号中的说明文字或链接。
 
 ### 窗口
 
@@ -146,6 +159,12 @@ MarkTextRevive.exe [选项] [文件或文件夹…]
 ```
 
 ## 更新日志
+
+### 1.0.3（2027 年 1 月 1 日）
+
+- 导出 Word、OpenDocument、RTF、EPUB、LaTeX、reStructuredText、Org、MediaWiki 和 Textile 不再需要 Pandoc，装好就能用，不联网。
+- 这九种格式放进了“文件 → 导出”菜单，也可以在命令面板中搜索，或者自己设置快捷键。
+- 把 Word、EPUB 等文件导入为 Markdown 仍然需要 Pandoc。
 
 ### 1.0.2（2026 年 12 月 31 日）
 

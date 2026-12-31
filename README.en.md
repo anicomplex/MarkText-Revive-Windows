@@ -42,6 +42,7 @@ Also measured, without a counterpart for the original: start in 427 ms, 137 MB o
 
 - **Typora themes**: import `.css` themes made for Typora.
 - **Version history**: every save keeps the old version, to compare and restore, on this computer only.
+- **More export formats**: Word, OpenDocument, RTF, EPUB, LaTeX, reStructuredText, Org, MediaWiki and Textile are built in and need no Pandoc.
 - **Long images**: export a whole document as PNG.
 - **Export presets**: keep export settings and use them with one click.
 - **Contents in the text**: `[TOC]` shows a table of contents that can be clicked and follows the headings.

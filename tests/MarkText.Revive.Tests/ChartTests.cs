@@ -207,10 +207,10 @@ public class ChartTests
         ];
         for (int i = 0; i < sources.Length; i++)
         {
-            long before = GC.GetTotalAllocatedBytes();
+            long before = GC.GetAllocatedBytesForCurrentThread();
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var error = Record.Exception(() => VegaLite.ToSvg(sources[i], "Open Sans", false));
-            long made = (GC.GetTotalAllocatedBytes() - before) >> 20;
+            long made = (GC.GetAllocatedBytesForCurrentThread() - before) >> 20;
             Assert.True(error is NotSupportedException or FormatException, $"{i}: {error?.GetType().Name ?? "drawn"}, {watch.ElapsedMilliseconds} ms, {made} MB");
             Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20) && made < 6000, $"{i}: {watch.ElapsedMilliseconds} ms, {made} MB");
         }

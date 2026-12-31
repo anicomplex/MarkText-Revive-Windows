@@ -71,6 +71,7 @@
 ## 主题、导出与历史
 
 - Typora 主题由 `StyleSheet` 读取：选择器、层叠、继承、变量、媒体查询、同目录的 `@import`。`Theme.FromTypora` 按 Typora 的页面结构查询每种元素的样式，结果是一组颜色和一个 `ThemeStyle`；编辑控件只认识后两者，不接触 CSS。优先级：用户改过的设置 > 主题 > 默认值。
+- Word、OpenDocument、RTF、EPUB、LaTeX、rst、Org、MediaWiki、Textile（`Core/Export/Documents`）：先生成经过过滤的 HTML，再读成一个与格式无关的文档模型，每种格式一个写出器。图片、图表和公式的绘制由界面层在单独的线程上提供。
 - 导出的 HTML 使用由主题生成的样式表，不会带出主题文件的原文。
 - 长图和 PDF 使用同样的分页代码。长图按 1024 像素高的条带绘制并直接写入 `PngWriter`，内存占用与长度无关。
 - `HistoryStore` 在保存完成之后，由后台队列压缩并写入旧版本，不增加保存时间。文件名包含时间、种类、长度和校验值，列表不必打开文件。旧版本是普通的 gzip 文本，没有本程序也能读取。

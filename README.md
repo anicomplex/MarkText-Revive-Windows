@@ -49,6 +49,7 @@ MarkText Revive 由 [MarkText](https://github.com/marktext/marktext) 重写而�
 
 - **Typora 主题**：直接导入为 Typora 制作的 `.css` 主题。
 - **历史版本**：每次保存留下一份旧版本，可以比较和恢复，只存在本机。
+- **导出更多格式**：Word、OpenDocument、RTF、EPUB、LaTeX、reStructuredText、Org、MediaWiki 和 Textile 都是内置的，不需要安装 Pandoc。
 - **导出长图**：把整篇文档存成 PNG。
 - **导出预设**：保存常用的导出设置，一键导出。
 - **正文目录**：`[TOC]` 显示为可点击、随标题更新的目录。
