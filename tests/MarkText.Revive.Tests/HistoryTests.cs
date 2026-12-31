@@ -40,7 +40,9 @@ public sealed class HistoryTests : IDisposable
     [Fact]
     public void AutomaticVersionsDoNotPileUp()
     {
-        for (int i = 0; i < 200; i++) _store.Add(_path, Rope.From("text " + i), VersionKind.Automatic, s_now.Date.AddDays(-0.2).AddSeconds(5 * i));
+        // Two hours ago at any time of the day: what is older than a day is thinned out more.
+        var start = s_now.AddTicks(-(s_now.Ticks % TimeSpan.FromMinutes(5).Ticks)).AddHours(-2);
+        for (int i = 0; i < 200; i++) _store.Add(_path, Rope.From("text " + i), VersionKind.Automatic, start.AddSeconds(5 * i));
         // 1000 seconds touch four pieces of five minutes.
         Assert.Equal(4, _store.VersionsOf(_path).Count);
         Assert.Equal("text 199", HistoryStore.Read(_store.VersionsOf(_path)[0]));
