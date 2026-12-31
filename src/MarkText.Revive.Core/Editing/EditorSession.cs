@@ -319,7 +319,7 @@ public sealed partial class EditorSession
         switch (unit.Unit.Kind)
         {
             case UnitKind.Text when leaf.Kind == BlockKind.LinkDefinition:
-                return Projection.Plain(source, InlineStyle.Definition);
+                return Projection.Definition(source);
             case UnitKind.Text when leaf is { Kind: BlockKind.Heading, IsSetext: false }:
             {
                 int contentStart = Math.Min(leaf.Lines[0].Start - leaf.Marker.Start, source.Length);

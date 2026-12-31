@@ -177,7 +177,7 @@ internal sealed class Palette
     /// <summary>Properties of a run, combining the role of its block with inline styles, a highlighter token or an HTML color.</summary>
     public RunProperties Run(TextRole role, InlineStyle inline, string? color)
     {
-        inline &= ~InlineStyle.Decoded;
+        inline &= ~(InlineStyle.Decoded | InlineStyle.Shortened);
         if (_runs.TryGetValue((role, inline, color), out var run)) return run;
         var style = Style(role with { Token = null });
         var family = style.Typeface.FontFamily;

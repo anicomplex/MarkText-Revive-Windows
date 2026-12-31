@@ -18,6 +18,9 @@ public sealed class EditorUnit
     /// <summary>Longer paragraphs are cut into units of about this many characters.</summary>
     public const int TextChunk = 16_000;
 
+    /// <summary>Shorter paragraphs are not searched for pictures in the text.</summary>
+    public const int LongText = 4000;
+
     internal EditorUnit(UnitKind kind, Block leaf, Block[] containers, int start, int end)
     {
         Kind = kind;
@@ -43,6 +46,9 @@ public sealed class EditorUnit
 
     public bool IsFirstOfLeaf { get; internal init; } = true;
     public bool IsLastOfLeaf { get; internal init; } = true;
+
+    /// <summary>Characters of pictures that are written into the text. They take no room of their own.</summary>
+    public int EmbeddedLength { get; internal init; }
 
     /// <summary>An empty paragraph the reader should see. Other blank lines only appear while the caret is on them.</summary>
     public bool IsShown { get; internal init; } = true;
@@ -199,11 +205,11 @@ public static class UnitBuilder
     /// Where a long line is cut. The place follows from the characters around it, so that it stays between the same two
     /// words while the text before it is edited. Everything below would have to be laid out again otherwise.
     /// </summary>
-    private static int CutAt(Rope text, int topStart, int from)
+    private static int CutAt(Rope text, int topStart, int from, int distance = EditorUnit.TextChunk)
     {
         const int Context = 8, Reach = 1024;
         Span<char> near = stackalloc char[2 * Reach];
-        int first = from + EditorUnit.TextChunk - Reach;
+        int first = from + distance - Reach;
         text.CopyTo(topStart + first, near);
         (int Rank, uint Hash, int At) best = default;
         for (int i = Context; i < near.Length; i++)
@@ -326,16 +332,39 @@ public static class UnitBuilder
         {
             int start = block is { Kind: BlockKind.Heading, IsSetext: false } ? block.Marker.Start : block.Lines[0].Start;
             int end = block is { Kind: BlockKind.Heading, IsSetext: false } ? block.End : block.Lines[^1].End;
-            if (end - start <= EditorUnit.TextChunk * 3 / 2)
+            if (end - start <= EditorUnit.LongText)
             {
                 units.Add(new EditorUnit(UnitKind.Text, block, containers, start, end));
                 if (IsContents(block, text, topStart)) units.Add(new EditorUnit(UnitKind.Preview, block, containers, block.End, block.End));
                 return;
             }
-            for (int from = start; from < end;)
+            // Pictures in the text are never cut, and only what is around them counts.
+            string whole = text.ToString(topStart + start, end - start);
+            var pictures = new List<(int Start, int End)>();
+            int hidden = 0;
+            for (int at = 0; EmbeddedData.Next(whole, at, whole.Length, out int first, out int last); at = last)
             {
-                int to = end - from <= EditorUnit.TextChunk * 3 / 2 ? end : CutAt(text, topStart, from);
-                units.Add(new EditorUnit(UnitKind.Text, block, containers, from, to) { IsFirstOfLeaf = from == start, IsLastOfLeaf = to == end });
+                var (open, close) = EmbeddedData.Whole(whole, first, last);
+                if (pictures.Count > 0) open = Math.Max(open, pictures[^1].End - start);
+                pictures.Add((start + open, start + close));
+                hidden += close - open;
+            }
+            for (int from = start, next = 0; from < end;)
+            {
+                int to = end, inside = 0;
+                if (end - from - hidden > EditorUnit.TextChunk * 3 / 2)
+                {
+                    int distance = EditorUnit.TextChunk;
+                    for (int i = next; i < pictures.Count && pictures[i].Start - from < distance; i++) distance += pictures[i].End - pictures[i].Start;
+                    to = CutAt(text, topStart, from, distance);
+                }
+                for (; next < pictures.Count && pictures[next].Start < to; next++)
+                {
+                    to = Math.Max(to, pictures[next].End);
+                    inside += pictures[next].End - pictures[next].Start;
+                }
+                hidden -= inside;
+                units.Add(new EditorUnit(UnitKind.Text, block, containers, from, to) { IsFirstOfLeaf = from == start, IsLastOfLeaf = to == end, EmbeddedLength = inside });
                 from = to;
             }
         }

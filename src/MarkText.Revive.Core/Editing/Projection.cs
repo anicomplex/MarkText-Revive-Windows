@@ -9,13 +9,14 @@ public enum InlineStyle : uint
     None = 0, Bold = 1, Italic = 1 << 1, Strike = 1 << 2, Underline = 1 << 3, Code = 1 << 4, Link = 1 << 5, Highlight = 1 << 6,
     Superscript = 1 << 7, Subscript = 1 << 8, Marker = 1 << 9, Keyboard = 1 << 10, Addition = 1 << 11, Deletion = 1 << 12,
     MathSource = 1 << 13, Tag = 1 << 14, Small = 1 << 15, Definition = 1 << 16, Decoded = 1 << 17,
+    Shortened = 1 << 18,
 }
 
 public enum InlineObject : byte { None, Image, Math, DisplayMath }
 
 /// <summary>
 /// A stretch of display text and the source text it stands for. When both lengths are equal the characters correspond
-/// one to one. Otherwise the run is atomic: hidden syntax, a decoded entity, a picture or a formula.
+/// one to one. Otherwise the run is atomic: hidden syntax, a decoded entity, a picture, a formula or the shortened content of a picture.
 /// </summary>
 /// <param name="Color">Class of a highlighter token, or colors packed by <see cref="InlineColor"/>.</param>
 public readonly record struct ProjectionRun(
@@ -69,6 +70,14 @@ public sealed class Projection
     /// <summary>Text shown exactly as written.</summary>
     public static Projection Plain(string text, InlineStyle style = InlineStyle.None) =>
         new(text, text, [new ProjectionRun(0, text.Length, 0, text.Length, style)], [], 17);
+
+    /// <summary>Text shown as written, except for the content of pictures in it.</summary>
+    public static Projection Definition(string text)
+    {
+        var builder = new Builder(text, -1, -1, default);
+        builder.Source(0, text.Length, InlineStyle.Definition);
+        return builder.Finish();
+    }
 
     /// <summary>Text shown as written with styles from a highlighter. Runs must cover the text in order.</summary>
     public static Projection Styled(string text, ProjectionRun[] runs) => new(text, text, runs, [], 17);
@@ -175,6 +184,19 @@ public sealed class Projection
             _position = end;
         }
 
+        /// <summary>Syntax as it was written. The content of a picture in the text is shortened: nobody can read or change it.</summary>
+        public void Source(int start, int end, InlineStyle style)
+        {
+            while (EmbeddedData.Next(text, start, end, out int from, out int to))
+            {
+                Identity(start, from, style, null, null);
+                _runs.Add(new ProjectionRun(_display.Length, 1, from, to - from, style | InlineStyle.Decoded | InlineStyle.Shortened));
+                _display.Append('…');
+                _position = start = to;
+            }
+            Identity(start, end, style, null, null);
+        }
+
         private void Hidden(int start, int end)
         {
             if (end <= start) return;
@@ -191,7 +213,7 @@ public sealed class Projection
 
         private void Syntax(int start, int end, bool shown, InlineStyle style = InlineStyle.None)
         {
-            if (shown) Identity(start, end, style | InlineStyle.Marker, null, null);
+            if (shown) Source(start, end, style | InlineStyle.Marker);
             else Hidden(start, end);
         }
 
@@ -384,7 +406,7 @@ public sealed class Projection
         {
             if (Token(node.Start, node.End, isObject: true))
             {
-                Identity(node.Start, node.End, InlineStyle.Marker, null, null);
+                Source(node.Start, node.End, InlineStyle.Marker);
                 Replaced(node.End, node.End, ObjectText, style, node, InlineObject.Image);
             }
             else Replaced(node.Start, node.End, ObjectText, style, node, InlineObject.Image);
@@ -402,7 +424,7 @@ public sealed class Projection
                     else Replaced(node.Start, node.End, "\n", style, node);
                     break;
                 case { Name: "img", IsClosing: false }:
-                    if (shown) Identity(node.Start, node.End, InlineStyle.Marker | InlineStyle.Tag, null, null);
+                    if (shown) Source(node.Start, node.End, InlineStyle.Marker | InlineStyle.Tag);
                     if (shown) Replaced(node.End, node.End, ObjectText, style, node, InlineObject.Image);
                     else Replaced(node.Start, node.End, ObjectText, style, node, InlineObject.Image);
                     break;
@@ -410,7 +432,7 @@ public sealed class Projection
                     Syntax(node.Start, node.End, shown, InlineStyle.Tag);
                     break;
                 default:
-                    Identity(node.Start, node.End, InlineStyle.Marker | InlineStyle.Tag, null, null);
+                    Source(node.Start, node.End, InlineStyle.Marker | InlineStyle.Tag);
                     break;
             }
         }

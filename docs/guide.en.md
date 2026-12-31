@@ -147,6 +147,11 @@ MarkTextRevive.exe [options] [files or folders…]
 
 ## Changelog
 
+### 1.0.2 (December 31, 2026)
+
+- Fixed: large pictures that are written into the document (base64) showed as pages of meaningless text. They show as pictures now.
+- Next to the caret, the data of such a picture is shortened to "…" and no longer fills the screen.
+
 ### 1.0.1 (December 25, 2026)
 
 - The user guide opens in the program, without the internet, and says more about the features and how to use them.

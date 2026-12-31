@@ -825,13 +825,18 @@ public sealed partial class EditorSession
             return;
         }
         if (index == 0) return;
-        if (!byWord && unit.Unit.Kind is UnitKind.Text or UnitKind.TableRow)
+        if (unit.Unit.Kind is UnitKind.Text or UnitKind.TableRow)
         {
-            var projection = Project(unit, text, index, -1);
+            var projection = Project(unit, text, index, index);
+            if (Shortened(projection, index - 1) is { } content)
+            {
+                Edit(EditKind.Deleting, () => DeleteTo(origin + text.ToSource(content.Start), origin + text.ToSource(content.End)));
+                return;
+            }
             foreach (var run in projection.Runs)
             {
                 // The first Backspace behind a picture selects it, the second one deletes it.
-                if (run.Object != InlineObject.Image || run.Node!.End != index) continue;
+                if (byWord || run.Object != InlineObject.Image || run.Node!.End != index) continue;
                 Select(origin + text.ToSource(run.Node.Start), Caret);
                 return;
             }
@@ -841,6 +846,13 @@ public sealed partial class EditorSession
         if (!byWord && index - from == 1 && index < text.Text.Length && IsPair(text.Text[from], text.Text[index])) until++;
         int start = origin + text.ToSource(from), end = origin + text.ToSource(until);
         Edit(EditKind.Deleting, () => DeleteTo(start, end));
+    }
+
+    /// <summary>The content of a picture is one character to the reader and goes at once. Without a part of it, it would be damaged unseen.</summary>
+    private static ProjectionRun? Shortened(Projection projection, int index)
+    {
+        foreach (var run in projection.Runs) if (run.Style.HasFlag(InlineStyle.Shortened) && index >= run.Start && index < run.End) return run;
+        return null;
     }
 
     private bool IsPair(char open, char close) =>
@@ -1140,11 +1152,17 @@ public sealed partial class EditorSession
         if (index < text.Text.Length && !behindTitle)
         {
             int to = byWord ? NextWord(text.Text, index) : NextGrapheme(text.Text, index);
-            if (unit.Unit.Kind is UnitKind.Text or UnitKind.TableRow && !byWord)
+            if (unit.Unit.Kind is UnitKind.Text or UnitKind.TableRow)
             {
-                foreach (var run in Project(unit, text, index, -1).Runs)
+                var projection = Project(unit, text, index, index);
+                if (Shortened(projection, index) is { } content)
                 {
-                    if (run.Object != InlineObject.Image || run.Node!.Start != index) continue;
+                    Edit(EditKind.Deleting, () => DeleteTo(origin + text.ToSource(content.Start), origin + text.ToSource(content.End)));
+                    return;
+                }
+                foreach (var run in projection.Runs)
+                {
+                    if (byWord || run.Object != InlineObject.Image || run.Node!.Start != index) continue;
                     Select(Caret, origin + text.ToSource(run.Node.End));
                     return;
                 }

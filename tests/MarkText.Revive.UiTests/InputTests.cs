@@ -164,6 +164,51 @@ internal static class InputTests
         Check.That(Desk.Find<ButtonBase>(tab.Pane!.Overlay).Any(static b => b.IsVisible), "no image bar");
     }
 
+    /// <summary>Pictures whose bytes stand in the text, with more characters than a paragraph is laid out in at once.</summary>
+    [UiTest]
+    private static void PicturesInTheTextAreShown()
+    {
+        using var desk = new Desk();
+        var pixels = new byte[400 * 200 * 4];
+        new Random(1).NextBytes(pixels);
+        var bitmap = System.Windows.Media.Imaging.BitmapSource.Create(400, 200, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, pixels, 1600);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        var stream = new MemoryStream();
+        encoder.Save(stream);
+        string data = "data:image/png;base64," + Convert.ToBase64String(stream.ToArray());
+        Check.That(data.Length > 200_000, "the picture is too small for this test");
+        string text = $"first\n\n![alt]({data})\n\nsecond\n\n<p align=\"center\"><img src=\"{data}\"></p>\n\nthird\n";
+        var tab = desk.Open("a.md", text);
+        Focus(desk);
+        Desk.Pause(1000);
+        Desk.Shot("input-embedded");
+        double Y(string word) => tab.View!.CaretBounds(TextOf(desk).IndexOf(word, StringComparison.Ordinal))!.Value.Y;
+        Check.That(Y("second") - Y("first") is > 200 and < 300, $"the first picture takes {Y("second") - Y("first")}");
+        Check.That(Y("third") - Y("second") is > 200 and < 300, $"the second picture takes {Y("third") - Y("second")}");
+
+        Input.Click(tab.View!, At(desk, "second") - new Vector(-60, 90));
+        Desk.Pause(300);
+        Desk.Shot("input-embedded-selected");
+        Check.That(Desk.Find<ButtonBase>(tab.Pane!.Overlay).Any(static b => b.IsVisible), "no image bar");
+
+        tab.View!.Execute(s => s.MoveTo(TextOf(desk).IndexOf("![", StringComparison.Ordinal)));
+        Desk.Pause(200);
+        Desk.Shot("input-embedded-caret");
+        Check.That(Y("second") - Y("first") is > 200 and < 380, $"the source next to the caret takes {Y("second") - Y("first")}");
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 20; i++)
+        {
+            tab.View.Execute(static s => s.TypeText("a"));
+            Desk.Settle();
+        }
+        Console.WriteLine($"     a key next to the picture takes {watch.Elapsed.TotalMilliseconds / 20:0.0} ms");
+        tab.View.Execute(s => s.MoveTo(TextOf(desk).IndexOf("<p align", StringComparison.Ordinal) + 3));
+        Desk.Pause(500);
+        Desk.Shot("input-embedded-html");
+    }
+
     [UiTest]
     private static void SectionsFoldBelowTheirHeadings()
     {

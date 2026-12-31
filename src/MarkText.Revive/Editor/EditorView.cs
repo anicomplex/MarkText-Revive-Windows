@@ -173,8 +173,10 @@ internal sealed partial class EditorView : FrameworkElement
         }
         var block = Session.Markdown.Blocks[index];
         double line = Session.SourceMode ? Palette.Style(new TextRole(TextRoleKind.Source)).LineHeight : Palette.TypographyOf.LineHeight;
+        int length = block.Length;
+        if (!Session.SourceMode && block.Kind == BlockKind.Paragraph && length > EditorUnit.LongText) length -= EmbeddedData.LengthIn(Session.Text.ToString(Session.Markdown.StartOf(index), length));
         double perLine = Math.Max(1, ColumnWidth / (Palette.FontSize * _averageAdvance));
-        double lines = Session.SourceMode ? Math.Max(1, block.LineBreaks) : Math.Max(1, Math.Max(block.Length / perLine, block.LineBreaks));
+        double lines = Session.SourceMode ? Math.Max(1, block.LineBreaks) : Math.Max(1, Math.Max(length / perLine, block.LineBreaks));
         double height = block.Kind switch
         {
             BlockKind.Blank when !Session.SourceMode => 0,
@@ -217,7 +219,7 @@ internal sealed partial class EditorView : FrameworkElement
         double width = Math.Max(50, ColumnWidth - IndentOf(unit).Left);
         return unit.Kind switch
         {
-            UnitKind.Text => line * Math.Ceiling(Math.Max(1, (unit.End - unit.Start) * Palette.FontSize * _averageAdvance / width)),
+            UnitKind.Text => line * Math.Ceiling(Math.Max(1, (unit.End - unit.Start - unit.EmbeddedLength) * Palette.FontSize * _averageAdvance / width)) + (unit.EmbeddedLength > 0 ? 300 : 0),
             UnitKind.Code => (unit.LineTo - unit.LineFrom) * code,
             UnitKind.Source => code * Math.Ceiling(Math.Max(1, (unit.End - unit.Start) * Palette.CodeSize * _averageAdvance / width)),
             UnitKind.TableRow => line + 12 * Palette.Unit,
