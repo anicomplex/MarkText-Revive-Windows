@@ -160,6 +160,10 @@ MarkTextRevive.exe [选项] [文件或文件夹…]
 
 ## 更新日志
 
+### 1.0.4（2027 年 1 月 2 日）
+
+- 修复：安装界面的中文显示为乱码。程序本身没有变化。
+
 ### 1.0.3（2027 年 1 月 1 日）
 
 - 导出 Word、OpenDocument、RTF、EPUB、LaTeX、reStructuredText、Org、MediaWiki 和 Textile 不再需要 Pandoc，装好就能用，不联网。

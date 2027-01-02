@@ -2,6 +2,11 @@
 
 本文件记录 MarkText Revive（Windows 原生版）的变化。原 Electron 版本的历史见 [marktext/marktext](https://github.com/marktext/marktext)。
 
+## 1.0.4（2027-01-02）
+
+- 修复：从发布页下载的安装程序中，中文等非英文界面显示为乱码（1.0.1 至 1.0.3 的安装版）。原因是在 Windows 上编译安装脚本时没有指定 UTF-8 编码。程序本身和便携版不受影响。
+- 每次打包后自动打开中文、日文和德文的安装界面，检查上面的文字。
+
 ## 1.0.3（2027-01-01）
 
 - 导出 Word（.docx）、OpenDocument（.odt）、RTF、EPUB、LaTeX、reStructuredText、Org、MediaWiki 和 Textile 改为程序内置，不需要 Pandoc，也不联网；没有引入第三方库。

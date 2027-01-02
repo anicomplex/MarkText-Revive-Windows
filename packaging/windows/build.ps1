@@ -60,7 +60,8 @@ $makensis = (Get-Command makensis -ErrorAction SilentlyContinue)?.Source
 if (-not $makensis) { $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe' }
 $output = Join-Path $artifacts "MarkText-Revive-Setup-$Arch.exe"
 $script = Join-Path $PSScriptRoot 'installer.nsi'
-$options = @("-V2", "-DVERSION=$Version", "-DARCH=$Arch", "-DFILES=$lists", "-DOUTPUT=$output")
+# Without this, Windows reads the script in the code page of the computer, which garbles every text that is not English.
+$options = @("-V2", "-INPUTCHARSET", "UTF8", "-DVERSION=$Version", "-DARCH=$Arch", "-DFILES=$lists", "-DOUTPUT=$output")
 if ($IsWindows) { $options = $options | ForEach-Object { $_ -replace '^-', '/' } }
 & $makensis @options $script
 if ($LASTEXITCODE -ne 0) { throw 'makensis failed' }

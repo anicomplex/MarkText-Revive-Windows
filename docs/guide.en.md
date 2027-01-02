@@ -160,6 +160,10 @@ MarkTextRevive.exe [options] [files or folders…]
 
 ## Changelog
 
+### 1.0.4 (January 2, 2027)
+
+- Fixed: the installer showed garbled texts in languages other than English. The program itself has not changed.
+
 ### 1.0.3 (January 1, 2027)
 
 - Exporting to Word, OpenDocument, RTF, EPUB, LaTeX, reStructuredText, Org, MediaWiki and Textile no longer needs Pandoc. It works right after installing, without the internet.
